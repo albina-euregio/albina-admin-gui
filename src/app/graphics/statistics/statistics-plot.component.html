@@ -1,0 +1,24 @@
+<div class="statistics-plot" [style.width.px]="style().widthPx" [style.height.px]="style().heightPx">
+  <div
+    echarts
+    class="statistics-plot-chart"
+    [options]="styledOptions()"
+    [initOpts]="{ renderer: 'svg' }"
+    (chartInit)="onChartInit($event)"
+  ></div>
+  <label class="statistics-plot-style">
+    Plot style
+    <select [formField]="fields.styleId">
+      @for (styleId of styleIds; track styleId) {
+        <option [value]="styleId">{{ styleId }}</option>
+      }
+    </select>
+  </label>
+  <div class="statistics-plot-actions">
+    <button class="btn btn-sm btn-outline-secondary" type="button" (click)="exportChart('svg')">SVG</button>
+    <button class="btn btn-sm btn-outline-secondary" type="button" (click)="exportChart('png')">PNG</button>
+  </div>
+  @if (exportError(); as error) {
+    <div class="alert alert-danger statistics-plot-error" role="alert">{{ error }}</div>
+  }
+</div>
