@@ -48,7 +48,7 @@ export function formatDangerLevel(value: number | null | undefined): string {
 
 export function dangerRatingLabel(context: PlotRenderContext, level: number): string {
   const rating = DANGER_RATINGS[level - 1];
-  return rating ? `${level} ${context.translate(`statistics.dangerRating.${rating}`)}` : "";
+  return rating ? `${level} ${context.translate(`graphics.dangerRating.${rating}`)}` : "";
 }
 
 /**
@@ -73,7 +73,7 @@ export function dangerRatingAxis(
     type: "value",
     min: 0.6,
     max: 5.4,
-    name: context.translate("statistics.axis.dangerRating"),
+    name: context.translate("graphics.axis.dangerRating"),
     nameLocation: "middle",
     axisLabel: {
       customValues: [...DANGER_LEVELS],

@@ -16,7 +16,7 @@ import type { PlotCategory, PlotDefinition } from "./plot-definition";
 /**
  * All available plots, in display order. To add a plot, create a folder in `plots/` with a
  * `<id>.data.ts`, a `<id>.chart.ts` and an `index.ts` exporting the definition, register it here
- * and add the i18n keys `statistics.plots.<id>.{title,description}`.
+ * and add the i18n keys `graphics.plots.<id>.{title,description}`.
  */
 export const STATISTICS_PLOTS: readonly PlotDefinition<unknown>[] = [
   observationsPlot,

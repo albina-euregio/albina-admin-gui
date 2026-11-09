@@ -14,7 +14,7 @@ export function dangerRatingDangerSourceVariantsOption(
   return {
     ...baseOption(
       context,
-      context.translate("statistics.plots.danger-rating-danger-source-variants.title"),
+      context.translate("graphics.plots.danger-rating-danger-source-variants.title"),
       data.microRegion ? context.regionName(data.microRegion) : undefined,
     ),
     tooltip: { trigger: "axis", confine: true, valueFormatter: (value) => formatDangerLevel(value as number) },

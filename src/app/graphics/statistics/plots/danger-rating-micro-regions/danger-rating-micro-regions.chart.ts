@@ -12,14 +12,14 @@ export function dangerRatingMicroRegionsOption(
   query: StatisticsQuery,
 ): EChartsOption {
   return {
-    ...baseOption(context, context.translate("statistics.plots.danger-rating-micro-regions.title")),
+    ...baseOption(context, context.translate("graphics.plots.danger-rating-micro-regions.title")),
     tooltip: {
       trigger: "axis",
       confine: true,
       valueFormatter: (value) => `${formatNumber(context, value as number, 0)} %`,
     },
     xAxis: timeAxis(context, query),
-    yAxis: percentAxis(context.translate("statistics.axis.affectedMicroRegions")),
+    yAxis: percentAxis(context.translate("graphics.axis.affectedMicroRegions")),
     series: DANGER_LEVELS.map((level): LineSeriesOption => ({
       type: "line",
       name: dangerRatingLabel(context, level),

@@ -12,8 +12,8 @@ export function dangerPatternMicroRegionsOption(
   return dayHeatmapOption(
     context,
     query,
-    context.translate("statistics.plots.danger-pattern-micro-regions.title"),
-    context.translate("statistics.axis.dangerPatterns"),
+    context.translate("graphics.plots.danger-pattern-micro-regions.title"),
+    context.translate("graphics.axis.dangerPatterns"),
     data.timestamps,
     DANGER_PATTERNS.map((pattern) => ({ label: `DP${pattern}`, values: data.shares[pattern] })),
   );

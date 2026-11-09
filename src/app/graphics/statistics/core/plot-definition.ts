@@ -101,7 +101,7 @@ export interface PlotRenderContext {
 }
 
 export interface PlotDefinition<TData = unknown> {
-  /** Used for the i18n keys `statistics.plots.<id>.{title,description}`. */
+  /** Used for the i18n keys `graphics.plots.<id>.{title,description}`. */
   readonly id: string;
   readonly category: PlotCategory;
   readonly type: PlotType;

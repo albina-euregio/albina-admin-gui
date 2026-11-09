@@ -12,11 +12,11 @@ export function avalancheProblemMicroRegionsOption(
   return dayHeatmapOption(
     context,
     query,
-    context.translate("statistics.plots.avalanche-problem-micro-regions.title"),
-    context.translate("statistics.axis.avalancheProblems"),
+    context.translate("graphics.plots.avalanche-problem-micro-regions.title"),
+    context.translate("graphics.axis.avalancheProblems"),
     data.timestamps,
     data.rows.map((row) => ({
-      label: context.translate(`statistics.avalancheProblem.${row.problem}`),
+      label: context.translate(`graphics.avalancheProblem.${row.problem}`),
       icon: context.icons.avalancheProblem[row.problem],
       values: row.shares,
     })),

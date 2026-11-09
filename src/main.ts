@@ -12,20 +12,23 @@ import { provideZoneChangeDetection } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { provideRouter, TitleStrategy, withHashLocation } from "@angular/router";
 import { provideTranslateService } from "@ngx-translate/core";
-import { BarChart, LineChart, ScatterChart } from "echarts/charts";
+import { BarChart, CustomChart, HeatmapChart, LineChart, ScatterChart } from "echarts/charts";
 import {
   DatasetComponent,
+  DataZoomComponent,
   GridComponent,
   LegendComponent,
+  MarkAreaComponent,
   MarkLineComponent,
   PolarComponent,
   SingleAxisComponent,
   TitleComponent,
   TooltipComponent,
   TransformComponent,
+  VisualMapComponent,
 } from "echarts/components";
 import * as echarts from "echarts/core";
-import { CanvasRenderer } from "echarts/renderers";
+import { CanvasRenderer, SVGRenderer } from "echarts/renderers";
 import { provideEchartsCore } from "ngx-echarts";
 
 import { AppComponent } from "./app/app.component";
@@ -37,17 +40,23 @@ import { TranslatedTitleStrategy } from "./app/shared/translated-title-strategy"
 echarts.use([
   BarChart,
   CanvasRenderer,
+  CustomChart,
   DatasetComponent,
+  DataZoomComponent,
   GridComponent,
+  HeatmapChart,
   LegendComponent,
   LineChart,
+  MarkAreaComponent,
   MarkLineComponent,
   PolarComponent,
   ScatterChart,
   SingleAxisComponent,
+  SVGRenderer,
   TitleComponent,
   TooltipComponent,
   TransformComponent,
+  VisualMapComponent,
 ]);
 
 for (const [id, data] of Object.entries({

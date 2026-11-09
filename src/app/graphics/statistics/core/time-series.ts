@@ -76,6 +76,27 @@ export function isoDateRange(start: string, end: string): string[] {
   return dates;
 }
 
+/** `YYYY-MM-DD` of a local date. */
+export function toIsoDate(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** The last `days` days up to today. */
+export function lastDays(days: number, today = new Date()): { start: string; end: string } {
+  const start = new Date(today);
+  start.setDate(start.getDate() - days);
+  return { start: toIsoDate(start), end: toIsoDate(today) };
+}
+
+/** The current winter season (1 November – 31 May), cut off at today. */
+export function currentSeason(today = new Date()): { start: string; end: string } {
+  const startYear = today.getMonth() >= 10 ? today.getFullYear() : today.getFullYear() - 1;
+  const seasonEnd = `${startYear + 1}-05-31`;
+  const todayIso = toIsoDate(today);
+  return { start: `${startYear}-11-01`, end: todayIso < seasonEnd ? todayIso : seasonEnd };
+}
+
 /** Splits `[start, end]` into chunks of at most `days` days. */
 export function chunkDateRange(start: string, end: string, days: number): { start: string; end: string }[] {
   const dates = isoDateRange(start, end);

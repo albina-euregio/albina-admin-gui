@@ -14,7 +14,7 @@ export function dangerRatingAltitudeOption(
   return {
     ...baseOption(
       context,
-      context.translate("statistics.plots.danger-rating-altitude.title"),
+      context.translate("graphics.plots.danger-rating-altitude.title"),
       data.microRegion ? context.regionName(data.microRegion) : undefined,
     ),
     tooltip: {
@@ -22,15 +22,15 @@ export function dangerRatingAltitudeOption(
       confine: true,
       formatter: (params) => {
         const [start, , lower, upper, level] = (params as unknown as { value: number[] }).value;
-        const label = level ? dangerRatingLabel(context, level) : context.translate("statistics.series.unknown");
+        const label = level ? dangerRatingLabel(context, level) : context.translate("graphics.series.unknown");
         return `${formatLongDay(context, start)}<br/>${label}: ${lower}–${upper} m`;
       },
     },
     xAxis: timeAxis(context, query),
-    yAxis: valueAxis(context.translate("statistics.axis.elevation"), { min: 0, max: data.maxElevation }),
+    yAxis: valueAxis(context.translate("graphics.axis.elevation"), { min: 0, max: data.maxElevation }),
     series: levels.map((level): CustomSeriesOption => ({
       type: "custom",
-      name: level ? dangerRatingLabel(context, level) : context.translate("statistics.series.unknown"),
+      name: level ? dangerRatingLabel(context, level) : context.translate("graphics.series.unknown"),
       color: level ? dangerColor(level) : "#ffffff",
       encode: { x: [0, 1], y: [2, 3] },
       data: data.bands

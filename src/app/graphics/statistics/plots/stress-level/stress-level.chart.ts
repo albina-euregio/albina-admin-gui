@@ -12,11 +12,11 @@ export function stressLevelOption(
   query: StatisticsQuery,
 ): EChartsOption {
   return {
-    ...baseOption(context, context.translate("statistics.plots.stress-level.title")),
+    ...baseOption(context, context.translate("graphics.plots.stress-level.title")),
     xAxis: timeAxis(context, query),
     yAxis: [
       dangerRatingAxis(context),
-      valueAxis(context.translate("statistics.axis.stressLevel"), {
+      valueAxis(context.translate("graphics.axis.stressLevel"), {
         min: 0,
         max: 100,
         position: "right",
@@ -26,7 +26,7 @@ export function stressLevelOption(
     series: [
       {
         type: "line",
-        name: context.translate("statistics.series.highestDangerRating"),
+        name: context.translate("graphics.series.highestDangerRating"),
         color: "#000000",
         yAxisIndex: 0,
         z: 3,
@@ -37,7 +37,7 @@ export function stressLevelOption(
       } satisfies LineSeriesOption,
       ...data.stress.map((values, index): LineSeriesOption => ({
         type: "line",
-        name: context.translate("statistics.series.forecaster", { number: index + 1 }),
+        name: context.translate("graphics.series.forecaster", { number: index + 1 }),
         color: seriesColor(index),
         yAxisIndex: 1,
         showSymbol: false,

@@ -27,36 +27,31 @@ function matrixParameterPlot(id: string, key: MatrixParameterKey, axisKey: strin
 }
 
 export const matrixParameterPlots: PlotDefinition<unknown>[] = [
-  matrixParameterPlot(
-    "danger-source-variants-stability",
-    "snowpackStabilityValue",
-    "statistics.axis.snowpackStability",
-    {
-      labels: [
-        "statistics.matrix.snowpackStability.good",
-        "statistics.matrix.snowpackStability.fair",
-        "statistics.matrix.snowpackStability.poor",
-        "statistics.matrix.snowpackStability.very_poor",
-      ],
-      colors: [GREEN, YELLOW, ORANGE, RED],
-    },
-  ),
-  matrixParameterPlot("danger-source-variants-frequency", "frequencyValue", "statistics.axis.frequency", {
+  matrixParameterPlot("danger-source-variants-stability", "snowpackStabilityValue", "graphics.axis.snowpackStability", {
     labels: [
-      "statistics.matrix.frequency.none",
-      "statistics.matrix.frequency.few",
-      "statistics.matrix.frequency.some",
-      "statistics.matrix.frequency.many",
+      "graphics.matrix.snowpackStability.good",
+      "graphics.matrix.snowpackStability.fair",
+      "graphics.matrix.snowpackStability.poor",
+      "graphics.matrix.snowpackStability.very_poor",
     ],
     colors: [GREEN, YELLOW, ORANGE, RED],
   }),
-  matrixParameterPlot("danger-source-variants-avalanche-size", "avalancheSizeValue", "statistics.axis.avalancheSize", {
+  matrixParameterPlot("danger-source-variants-frequency", "frequencyValue", "graphics.axis.frequency", {
     labels: [
-      "statistics.matrix.avalancheSize.small",
-      "statistics.matrix.avalancheSize.medium",
-      "statistics.matrix.avalancheSize.large",
-      "statistics.matrix.avalancheSize.very_large",
-      "statistics.matrix.avalancheSize.extreme",
+      "graphics.matrix.frequency.none",
+      "graphics.matrix.frequency.few",
+      "graphics.matrix.frequency.some",
+      "graphics.matrix.frequency.many",
+    ],
+    colors: [GREEN, YELLOW, ORANGE, RED],
+  }),
+  matrixParameterPlot("danger-source-variants-avalanche-size", "avalancheSizeValue", "graphics.axis.avalancheSize", {
+    labels: [
+      "graphics.matrix.avalancheSize.small",
+      "graphics.matrix.avalancheSize.medium",
+      "graphics.matrix.avalancheSize.large",
+      "graphics.matrix.avalancheSize.very_large",
+      "graphics.matrix.avalancheSize.extreme",
     ],
     colors: [GREEN, YELLOW, AMBER, ORANGE, RED],
   }),

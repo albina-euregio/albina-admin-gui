@@ -20,13 +20,13 @@ export function observationsOption(
     data: toPoints(data.timestamps, values),
   });
   const series: (BarSeriesOption | LineSeriesOption)[] = [
-    bar(context.translate("statistics.series.observations"), "#6aafd5", data.observations),
-    bar(context.translate("statistics.series.avalanches"), "#d56a6a", data.avalanches),
+    bar(context.translate("graphics.series.observations"), "#6aafd5", data.observations),
+    bar(context.translate("graphics.series.avalanches"), "#d56a6a", data.avalanches),
   ];
   if (data.precipitation) {
     series.push({
       type: "line",
-      name: context.translate("statistics.series.precipitation"),
+      name: context.translate("graphics.series.precipitation"),
       color: "#4108dd",
       yAxisIndex: 1,
       showSymbol: false,
@@ -37,14 +37,14 @@ export function observationsOption(
   return {
     ...baseOption(
       context,
-      context.translate("statistics.plots.observations.title"),
+      context.translate("graphics.plots.observations.title"),
       data.precipitation ? data.stationName : undefined,
     ),
     tooltip: { trigger: "axis", confine: true, valueFormatter: (value) => formatNumber(context, value as number) },
     xAxis: timeAxis(context, query),
     yAxis: [
-      valueAxis(context.translate("statistics.axis.count"), { min: 0, minInterval: 1 }),
-      valueAxis(context.translate("statistics.axis.precipitation"), {
+      valueAxis(context.translate("graphics.axis.count"), { min: 0, minInterval: 1 }),
+      valueAxis(context.translate("graphics.axis.precipitation"), {
         min: 0,
         position: "right",
         splitLine: { show: false },

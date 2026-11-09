@@ -12,13 +12,13 @@ export function dangerRatingOption(
   query: StatisticsQuery,
 ): EChartsOption {
   return {
-    ...baseOption(context, context.translate("statistics.plots.danger-rating.title")),
+    ...baseOption(context, context.translate("graphics.plots.danger-rating.title")),
     tooltip: { trigger: "axis", confine: true, valueFormatter: (value) => formatDangerLevel(value as number) },
     xAxis: timeAxis(context, query),
     yAxis: dangerRatingAxis(context),
     series: data.series.map(({ microRegion, daily }, index): LineSeriesOption => ({
       type: "line",
-      name: microRegion ? context.regionName(microRegion) : context.translate("statistics.series.highestDangerRating"),
+      name: microRegion ? context.regionName(microRegion) : context.translate("graphics.series.highestDangerRating"),
       color: seriesColor(index),
       data: toPoints(daily.timestamps, daily.values),
       showSymbol: daily.timestamps.length < 60,

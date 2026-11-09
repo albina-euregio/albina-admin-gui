@@ -18,7 +18,7 @@ export function avalancheActivityIndexOption(
 ): EChartsOption {
   const indexSeries: LineSeriesOption = {
     type: "line",
-    name: context.translate("statistics.series.avalancheActivityIndex"),
+    name: context.translate("graphics.series.avalancheActivityIndex"),
     color: "#799418",
     yAxisIndex: 0,
     z: 3,
@@ -28,7 +28,7 @@ export function avalancheActivityIndexOption(
   };
   const triggerSeries = TRIGGER_TYPES.map((trigger): BarSeriesOption => ({
     type: "bar",
-    name: context.translate(`statistics.series.trigger.${trigger}`),
+    name: context.translate(`graphics.series.trigger.${trigger}`),
     color: TRIGGER_COLORS[trigger],
     yAxisIndex: 1,
     stack: "triggers",
@@ -37,12 +37,12 @@ export function avalancheActivityIndexOption(
     data: toPoints(data.timestamps, data.triggers[trigger]),
   }));
   return {
-    ...baseOption(context, context.translate("statistics.plots.avalanche-activity-index.title")),
+    ...baseOption(context, context.translate("graphics.plots.avalanche-activity-index.title")),
     tooltip: { trigger: "axis", confine: true, valueFormatter: (value) => formatNumber(context, value as number, 2) },
     xAxis: timeAxis(context, query),
     yAxis: [
-      valueAxis(context.translate("statistics.axis.avalancheActivityIndex"), { min: 0 }),
-      valueAxis(context.translate("statistics.axis.avalancheCount"), {
+      valueAxis(context.translate("graphics.axis.avalancheActivityIndex"), { min: 0 }),
+      valueAxis(context.translate("graphics.axis.avalancheCount"), {
         min: 0,
         minInterval: 1,
         position: "right",

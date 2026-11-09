@@ -1,33 +1,70 @@
 .statistics-plot {
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  background: var(--bs-body-bg, #fff);
+  padding: 0.75rem 1rem 1rem;
+}
+
+.statistics-plot-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.statistics-plot-heading {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.statistics-plot-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.statistics-plot-description {
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color, #6c757d);
+  margin: 0.125rem 0 0;
+}
+
+.statistics-plot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  .form-select {
+    width: auto;
+  }
+}
+
+.statistics-plot-preview {
+  width: 100%;
+}
+
+.statistics-plot-frame {
   position: relative;
   width: 100%;
-  margin-inline: auto;
+  overflow: hidden;
+
+  &.is-fixed {
+    margin-inline: auto;
+    outline: 1px dashed var(--bs-border-color, #dee2e6);
+  }
 }
 
 .statistics-plot-chart {
   width: 100%;
-  height: 100%;
+  transform-origin: top left;
 }
 
-.statistics-plot-actions {
-  position: absolute;
-  inset: auto 0.5rem 0.5rem auto;
-  display: flex;
-  gap: 0.375rem;
-}
-
-.statistics-plot-style {
-  position: absolute;
-  inset: auto auto 0.5rem 0.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.375rem;
-  background: var(--bs-body-bg, #fff);
-}
-
-.statistics-plot-error {
-  position: absolute;
-  inset: 0.5rem 0.5rem auto;
+.statistics-plot-message {
   margin: 0;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--bs-secondary-color, #6c757d);
+  background: var(--bs-tertiary-bg, #f8f9fa);
 }

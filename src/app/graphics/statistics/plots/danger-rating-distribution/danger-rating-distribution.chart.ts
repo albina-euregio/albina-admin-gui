@@ -18,7 +18,7 @@ export function dangerRatingDistributionOption(
   return {
     ...baseOption(
       context,
-      context.translate("statistics.plots.danger-rating-distribution.title"),
+      context.translate("graphics.plots.danger-rating-distribution.title"),
       `N = ${formatNumber(context, data.total, 0)}`,
     ),
     dataZoom: [],
@@ -29,18 +29,18 @@ export function dangerRatingDistributionOption(
       valueFormatter: (v) => percent(v as number),
     },
     xAxis: { type: "category", data: DANGER_LEVELS.map((level) => dangerRatingLabel(context, level)) },
-    yAxis: percentAxis(context.translate("statistics.axis.distribution"), { max: undefined }),
+    yAxis: percentAxis(context.translate("graphics.axis.distribution"), { max: undefined }),
     series: [
       {
         type: "bar",
-        name: context.translate("statistics.series.reference"),
+        name: context.translate("graphics.series.reference"),
         color: "rgba(130, 130, 130, 0.45)",
         label: { ...label, color: "#666" },
         data: data.reference,
       },
       {
         type: "bar",
-        name: context.translate("statistics.series.selectedPeriod"),
+        name: context.translate("graphics.series.selectedPeriod"),
         color: dangerColor(3),
         label,
         itemStyle: { borderColor: "rgba(0, 0, 0, 0.35)", borderWidth: 0.5 },

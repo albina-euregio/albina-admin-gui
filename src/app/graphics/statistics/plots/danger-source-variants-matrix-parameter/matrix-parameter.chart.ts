@@ -31,7 +31,7 @@ export function matrixParameterOption(
   return {
     ...baseOption(
       context,
-      context.translate(`statistics.plots.${plotId}.title`),
+      context.translate(`graphics.plots.${plotId}.title`),
       data.microRegion ? context.regionName(data.microRegion) : undefined,
     ),
     tooltip: { trigger: "axis", confine: true, valueFormatter: (value) => formatNumber(context, value as number, 0) },
