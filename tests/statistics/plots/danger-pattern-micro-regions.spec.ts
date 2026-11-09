@@ -1,0 +1,53 @@
+import { expect, test } from "@playwright/test";
+
+import { dangerPatternMicroRegionsPlot as plot } from "../../../src/app/graphics/statistics/plots/danger-pattern-micro-regions";
+import { dangerPatterns } from "../../../src/app/graphics/statistics/plots/danger-pattern-micro-regions/danger-pattern-micro-regions.data";
+import { bulletin, data, day, optionOf, query, renderPlot, seriesOf } from "../utils";
+
+const bulletins = [
+  bulletin("2026-01-01", ["AT-07-01", "AT-07-02", "AT-07-03"], ["considerable"], { patterns: ["DP2", "DP10"] }),
+  bulletin("2026-01-01", ["IT-32-BZ-01"], ["low"], { patterns: ["DP2", "DP11"] }),
+  bulletin("2026-01-02", ["AT-07-01"], ["high"]),
+];
+
+test("reads DP1–DP10 from the Tyrolean custom data", () => {
+  expect(dangerPatterns(bulletins[0])).toEqual([2, 10]);
+  expect(dangerPatterns(bulletins[1])).toEqual([2]);
+  expect(dangerPatterns(bulletins[2])).toEqual([]);
+});
+
+test("weights the patterns by micro-regions", () => {
+  const result = plot.compute(data({ bulletins }), query());
+  expect(result.timestamps).toEqual([day("2026-01-01")]);
+  // DP2: 3 + 1 micro-regions, DP10: 3 micro-regions
+  expect(result.shares[2][0]).toBeCloseTo((4 / 7) * 100);
+  expect(result.shares[10][0]).toBeCloseTo((3 / 7) * 100);
+  expect(result.shares[1]).toEqual([0]);
+
+  const tyrol = plot.compute(data({ bulletins }), query({ regionCodes: ["AT-07"] }));
+  expect(tyrol.shares[2]).toEqual([50]);
+});
+
+test("is a heatmap over every day of the range, zero cells left out", () => {
+  const option = optionOf(plot, data({ bulletins }), query());
+  const [heatmap] = seriesOf(option);
+  expect(heatmap.type).toBe("heatmap");
+  expect((option.xAxis as Record<string, unknown[]>).data).toHaveLength(5);
+  expect((option.yAxis as Record<string, unknown[]>).data).toEqual([
+    "DP1",
+    "DP2",
+    "DP3",
+    "DP4",
+    "DP5",
+    "DP6",
+    "DP7",
+    "DP8",
+    "DP9",
+    "DP10",
+  ]);
+  expect(heatmap.data.map(([x, y]: number[]) => [x, y])).toEqual([
+    [0, 1],
+    [0, 9],
+  ]);
+  expect(renderPlot(plot, data({ bulletins }), query())).toContain("100 %");
+});
