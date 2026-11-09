@@ -225,7 +225,7 @@ export class AwsstatsComponent implements AfterViewInit, OnDestroy {
 
     for (const chunk of chunks) {
       const params = this.getObservationDateRangeParams(chunk.start, chunk.end);
-      const collection = await lastValueFrom(this.observationsService.getStatisticsObservationsGeoJSON(params));
+      const collection = await lastValueFrom(this.observationsService.getGenericObservationsGeoJSON(params));
 
       if (collection?.features && Array.isArray(collection.features)) {
         allFeatures.push(...collection.features);

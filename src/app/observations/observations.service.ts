@@ -61,13 +61,9 @@ export class AlbinaObservationsService {
     );
   }
 
-  getStatisticsObservationsGeoJSON(dateRangeParams: DateRangeParams): Observable<GeoJSON.FeatureCollection> {
-    const url = environment.apiBaseUrl + "../api_ext/observations";
-    return this.getGenericObservations0(url, dateRangeParams).pipe(
-      map(toStatisticsFeature),
-      toArray(),
-      map((features) => ({ type: "FeatureCollection", features })),
-    );
+  /** Observations of the date range as a stream, one emission per observation. */
+  getGenericObservations(dateRangeParams: DateRangeParams): Observable<GenericObservation> {
+    return this.getGenericObservations0(environment.apiBaseUrl + "../api_ext/observations", dateRangeParams);
   }
 
   private getGenericObservations0(url: string, params = {}): Observable<GenericObservation> {
@@ -115,45 +111,4 @@ export class AlbinaObservationsService {
 function getISOString(date: Date) {
   // like Date.toISOString(), but not using UTC
   return formatDate(date, "yyyy-MM-ddTHH:mm:ss", "en-US");
-}
-
-function toStatisticsFeature(observation: GenericObservation): GeoJSON.Feature<GeoJSON.Point, Record<string, unknown>> {
-  const extraData = isRecord(observation.$data) ? observation.$data : {};
-  const getValue = (key: string) => (Object.hasOwn(extraData, key) ? extraData[key] : observation[key]);
-  const properties: Record<string, unknown> = {};
-
-  for (const key of ["$type", "eventDate", "region", "avalancheSize", "LAWINENGROESSE"] as const) {
-    const value = getValue(key);
-    if (value !== undefined) {
-      properties[key] = value;
-    }
-  }
-
-  const avalanche = getValue("avalanche");
-  if (isRecord(avalanche) && isRecord(avalanche["size"]) && avalanche["size"]["id"] !== undefined) {
-    properties["avalanche"] = { size: { id: avalanche["size"]["id"] } };
-  }
-
-  const extraDialogRows = getValue("$extraDialogRows");
-  if (Array.isArray(extraDialogRows)) {
-    const avalancheSizeRow = extraDialogRows.find(
-      (row): row is Record<string, unknown> => isRecord(row) && row["label"] === "observations.avalancheSize",
-    );
-    if (avalancheSizeRow) {
-      properties["$extraDialogRows"] = [{ label: avalancheSizeRow["label"], value: avalancheSizeRow["value"] }];
-    }
-  }
-
-  return {
-    type: "Feature",
-    geometry: {
-      type: "Point",
-      coordinates: [observation.longitude ?? 0, observation.latitude ?? 0, observation.elevation ?? 0],
-    },
-    properties,
-  };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
