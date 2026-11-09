@@ -35,15 +35,7 @@ export class ConstantsService {
   public codeMarche = "IT-57";
 
   // danger rating (color)
-  private colorDangerRating = {
-    [Enums.DangerRating.low]: "#CCFF66",
-    [Enums.DangerRating.moderate]: "#FFFF00",
-    [Enums.DangerRating.considerable]: "#FF9900",
-    [Enums.DangerRating.high]: "#FF0000",
-    [Enums.DangerRating.very_high]: "#000000",
-    [Enums.DangerRating.missing]: "#969696",
-    [Enums.DangerRating.no_snow]: "#A0522D", // TODO use correct color
-  } as const;
+  private colorDangerRating = Enums.DANGER_RATING_COLORS;
 
   // danger rating (color, muted)
   private colorDangerRatingMuted = {
