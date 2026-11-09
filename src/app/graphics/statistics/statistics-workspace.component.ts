@@ -1,7 +1,6 @@
 import type { Feature } from "@albina-euregio/linea/listing";
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -93,7 +92,6 @@ interface PlotCard {
   ],
   templateUrl: "./statistics-workspace.component.html",
   styleUrl: "./statistics-workspace.component.scss",
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatisticsWorkspaceComponent {
   private readonly authenticationService = inject(AuthenticationService);

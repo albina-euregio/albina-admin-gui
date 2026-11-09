@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -31,7 +30,6 @@ import { applyPlotStyle, PLOT_STYLES } from "./core/plot-styles";
   imports: [FormsModule, NgxEchartsDirective, TranslatePipe],
   templateUrl: "./statistics-plot.component.html",
   styleUrl: "./statistics-plot.component.scss",
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatisticsPlotComponent {
   private readonly translateService = inject(TranslateService);

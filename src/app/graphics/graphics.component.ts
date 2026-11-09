@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, signal } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslatePipe } from "@ngx-translate/core";
 import { AuthenticationService } from "app/providers/authentication-service/authentication.service";
@@ -13,11 +13,8 @@ type Tab = (typeof TABS)[number];
 
 @Component({
   selector: "app-graphics",
-  standalone: true,
   imports: [TranslatePipe, TabsModule, LineaExportComponent, StatisticsWorkspaceComponent],
   templateUrl: "./graphics.component.html",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class GraphicsComponent implements OnInit {
   authenticationService = inject(AuthenticationService);
