@@ -40,7 +40,10 @@ import { currentSeason, lastDays } from "./core/time-series";
 import { StatisticsDataService } from "./sources/statistics-data.service";
 import { StatisticsPlotComponent } from "./statistics-plot.component";
 
-type QuickRange = { id: string; days: number | "season" };
+interface QuickRange {
+  id: string;
+  days: number | "season";
+}
 
 const QUICK_RANGES: Record<PlotCategory, QuickRange[]> = {
   daily: [

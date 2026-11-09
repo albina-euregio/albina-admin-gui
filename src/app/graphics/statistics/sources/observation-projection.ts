@@ -1,5 +1,7 @@
 import type { StatisticsObservation } from "../core/plot-definition";
 
+// Source specific raw data is untyped; optional chaining over `any` keeps the lookups readable.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyRecord = Record<string, any>;
 
 /**
