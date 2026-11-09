@@ -10,6 +10,7 @@ export async function loadDangerSourceVariants(
   startDate: string,
   endDate: string,
   region: string,
+  onStep: () => void = () => undefined,
 ): Promise<DangerSourceVariantModel[]> {
   if (!region) return [];
   const dates = isoDateRange(startDate, endDate).map(
@@ -19,8 +20,12 @@ export async function loadDangerSourceVariants(
           .epochMilliseconds,
       ),
   );
-  const perDay = await mapWithConcurrency(dates, 6, (date) =>
-    lastValueFrom(dangerSourcesService.loadDangerSourceVariants([date, undefined], region), { defaultValue: [] }),
-  );
+  const perDay = await mapWithConcurrency(dates, 6, async (date) => {
+    const variants = await lastValueFrom(dangerSourcesService.loadDangerSourceVariants([date, undefined], region), {
+      defaultValue: [],
+    });
+    onStep();
+    return variants;
+  });
   return perDay.flat();
 }

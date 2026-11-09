@@ -130,3 +130,49 @@
     opacity: 0.6;
   }
 }
+
+.statistics-progress {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  background: var(--bs-body-bg, #fff);
+}
+
+.statistics-progress-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.statistics-progress-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+
+  .ph-spinner-gap {
+    display: inline-block;
+    animation: statistics-spin 1.2s linear infinite;
+  }
+
+  .is-done .ph {
+    color: var(--bs-success, #198754);
+  }
+}
+
+@keyframes statistics-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statistics-progress-sources .ph-spinner-gap {
+    animation: none;
+  }
+}

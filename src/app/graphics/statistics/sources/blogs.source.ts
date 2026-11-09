@@ -14,21 +14,24 @@ export async function loadBlogs(
   startDate: string,
   endDate: string,
   regionCodes: readonly string[],
+  onStep: () => void = () => undefined,
 ): Promise<BlogData[]> {
   const start = Date.parse(`${startDate}T00:00:00.000Z`);
   const end = Date.parse(`${endDate}T23:59:59.999Z`);
   if (Number.isNaN(start) || Number.isNaN(end) || start > end) return [];
   const blogs = await Promise.all(
-    regionCodes.map((regionCode) =>
-      lastValueFrom(
+    regionCodes.map(async (regionCode) => {
+      const blog = await lastValueFrom(
         blogService.loadBlogsForRegion(
           regionCode,
           blogLanguage(regionCode),
           new Date(start).toISOString(),
           new Date(end).toISOString(),
         ),
-      ),
-    ),
+      );
+      onStep();
+      return blog;
+    }),
   );
   return blogs.map((blog) => ({
     ...blog,

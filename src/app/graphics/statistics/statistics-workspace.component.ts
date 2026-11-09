@@ -36,6 +36,7 @@ import type {
 import { plotsOfCategory } from "./core/plot-registry";
 import { PLOT_STYLES } from "./core/plot-styles";
 import { currentSeason, lastDays } from "./core/time-series";
+import { progressFraction, type SourceProgress } from "./sources/load-progress";
 import { StatisticsDataService } from "./sources/statistics-data.service";
 import { StatisticsPlotComponent } from "./statistics-plot.component";
 
@@ -146,6 +147,13 @@ export class StatisticsWorkspaceComponent {
 
   // ---- step 3: plots ----------------------------------------------------------
   protected readonly loading = signal(false);
+  /** Finished and total requests per source of the running load. */
+  protected readonly progress = signal<SourceProgress[]>([]);
+  protected readonly progressPercent = computed(() => Math.round(progressFraction(this.progress()) * 100));
+  /** Only shown while something is actually requested, not for cached data. */
+  protected readonly showProgress = computed(
+    () => this.loading() && this.progress().some((source) => source.done < source.total),
+  );
   protected readonly errorMessage = signal<string | null>(null);
   /** Date range of the last load; filters are applied live on top of it. */
   private readonly loadedRange = signal<{ startDate: string; endDate: string } | null>(null);
@@ -287,8 +295,11 @@ export class StatisticsWorkspaceComponent {
     const requestId = ++this.requestId;
     this.loading.set(true);
     this.errorMessage.set(null);
+    this.progress.set([]);
     try {
-      const data = await this.dataService.load(this.requiredData(), this.baseQuery(range));
+      const data = await this.dataService.load(this.requiredData(), this.baseQuery(range), (snapshot) => {
+        if (requestId === this.requestId) this.progress.set(snapshot);
+      });
       if (requestId === this.requestId) this.data.set(data);
     } catch (error) {
       console.error("Failed to load statistics data", error);

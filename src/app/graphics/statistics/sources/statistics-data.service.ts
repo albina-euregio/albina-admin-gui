@@ -9,10 +9,12 @@ import { BulletinsService } from "app/providers/bulletins-service/bulletins.serv
 import { UserService } from "app/providers/user-service/user.service";
 
 import type { DataKey, PlotDefinition, StatisticsData, StatisticsQuery } from "../core/plot-definition";
+import { isoDateRange } from "../core/time-series";
 import { loadBlogs } from "./blogs.source";
-import { loadBulletins } from "./bulletins.source";
+import { bulletinRequestCount, loadBulletins } from "./bulletins.source";
 import { loadDangerSourceVariants } from "./danger-source-variants.source";
-import { loadObservations } from "./observations.source";
+import { LoadProgress, type ProgressStep, type SourceProgress } from "./load-progress";
+import { loadObservations, observationRequestCount } from "./observations.source";
 import { loadStress } from "./stress.source";
 import { loadWeather } from "./weather.source";
 
@@ -57,22 +59,35 @@ export class StatisticsDataService {
     return new Set(plots.flatMap((plot) => plot.requires));
   }
 
-  async load(required: ReadonlySet<DataKey>, query: StatisticsQuery): Promise<StatisticsData> {
+  /**
+   * Loads the required data for the query. `onProgress` receives a snapshot of finished and total
+   * requests per source whenever a request finishes; cached sources count as finished at once.
+   */
+  async load(
+    required: ReadonlySet<DataKey>,
+    query: StatisticsQuery,
+    onProgress?: (snapshot: SourceProgress[]) => void,
+  ): Promise<StatisticsData> {
+    const progress = new LoadProgress(onProgress);
     const { startDate, endDate } = query;
     const [bulletins, observations, dangerSourceVariants, blogs, stress, weather] = await Promise.all([
-      required.has("bulletins") ? this.loadBulletins(query) : EMPTY_STATISTICS_DATA.bulletins,
+      required.has("bulletins") ? this.loadBulletins(query, progress) : EMPTY_STATISTICS_DATA.bulletins,
       required.has("observations")
-        ? this.cached(["observations", startDate, endDate], () =>
-            loadObservations(this.observationsService, startDate, endDate),
+        ? this.cached(
+            ["observations", startDate, endDate],
+            progress.start("observations", observationRequestCount(startDate, endDate)),
+            (onStep) => loadObservations(this.observationsService, startDate, endDate, onStep),
           )
         : EMPTY_STATISTICS_DATA.observations,
-      required.has("dangerSourceVariants") ? this.loadDangerSourceVariants(query) : [],
-      required.has("blogs") ? this.loadBlogs(query) : EMPTY_STATISTICS_DATA.blogs,
+      required.has("dangerSourceVariants") ? this.loadDangerSourceVariants(query, progress) : [],
+      required.has("blogs") ? this.loadBlogs(query, progress) : EMPTY_STATISTICS_DATA.blogs,
       required.has("stress")
-        ? this.cached(["stress", startDate, endDate], () => loadStress(this.userService, startDate, endDate))
+        ? this.cached(["stress", startDate, endDate], progress.start("stress", 1), () =>
+            loadStress(this.userService, startDate, endDate),
+          )
         : EMPTY_STATISTICS_DATA.stress,
       required.has("weather") && query.stationUrl
-        ? this.cached(["weather", query.stationUrl, startDate, endDate], () =>
+        ? this.cached(["weather", query.stationUrl, startDate, endDate], progress.start("weather", 1), () =>
             loadWeather(query.stationUrl, startDate, endDate).catch((error) => {
               // weather is optional: the plots are still useful without it
               console.warn("Failed to load weather station data", error);
@@ -84,43 +99,57 @@ export class StatisticsDataService {
     return { bulletins, observations, dangerSourceVariants, blogs, stress, weather } as StatisticsData;
   }
 
-  private loadBulletins(query: StatisticsQuery) {
+  private loadBulletins(query: StatisticsQuery, progress: LoadProgress) {
     const available = this.bulletinRegionCodes();
     const regionCodes = query.regionCodes.length
       ? query.regionCodes.filter((code) => available.includes(code))
       : available;
     const lang = this.translateService.getCurrentLang() as AlbinaLanguage;
-    return this.cached(["bulletins", query.startDate, query.endDate, lang, ...regionCodes], () =>
-      loadBulletins(this.bulletinsService, query.startDate, query.endDate, regionCodes, lang),
+    return this.cached(
+      ["bulletins", query.startDate, query.endDate, lang, ...regionCodes],
+      progress.start("bulletins", bulletinRequestCount(query.startDate, query.endDate, regionCodes)),
+      (onStep) => loadBulletins(this.bulletinsService, query.startDate, query.endDate, regionCodes, lang, onStep),
     );
   }
 
-  private loadDangerSourceVariants(query: StatisticsQuery) {
+  private loadDangerSourceVariants(query: StatisticsQuery, progress: LoadProgress) {
     const region = this.authenticationService.getActiveRegionId() ?? "";
-    return this.cached(["dangerSourceVariants", query.startDate, query.endDate, region], () =>
-      loadDangerSourceVariants(this.dangerSourcesService, query.startDate, query.endDate, region),
+    return this.cached(
+      ["dangerSourceVariants", query.startDate, query.endDate, region],
+      progress.start("dangerSourceVariants", region ? isoDateRange(query.startDate, query.endDate).length : 0),
+      (onStep) => loadDangerSourceVariants(this.dangerSourcesService, query.startDate, query.endDate, region, onStep),
     );
   }
 
-  private loadBlogs(query: StatisticsQuery) {
+  private loadBlogs(query: StatisticsQuery, progress: LoadProgress) {
     const available = this.blogRegionCodes();
     const regionCodes = query.regionCodes.length
       ? query.regionCodes.filter((code) => available.includes(code))
       : available;
-    return this.cached(["blogs", query.startDate, query.endDate, ...regionCodes], () =>
-      loadBlogs(this.blogService, query.startDate, query.endDate, regionCodes),
+    return this.cached(
+      ["blogs", query.startDate, query.endDate, ...regionCodes],
+      progress.start("blogs", regionCodes.length),
+      (onStep) => loadBlogs(this.blogService, query.startDate, query.endDate, regionCodes, onStep),
     );
   }
 
-  /** Shares pending and finished requests; failed requests are evicted so they can be retried. */
-  private cached<T>(key: readonly string[], load: () => Promise<T>): Promise<T> {
+  /**
+   * Shares pending and finished requests; failed requests are evicted so they can be retried.
+   * Only a request started here reports its single steps, a cached one finishes the progress when it settles.
+   */
+  private cached<T>(
+    key: readonly string[],
+    progress: ProgressStep,
+    load: (onStep: () => void) => Promise<T>,
+  ): Promise<T> {
     const cacheKey = key.join("|");
     let promise = this.cache.get(cacheKey) as Promise<T> | undefined;
     if (!promise) {
-      promise = load();
+      promise = load(() => progress.step());
       promise.catch(() => this.cache.delete(cacheKey));
       this.cache.set(cacheKey, promise);
     }
+    promise.then(progress.finish, progress.finish);
     return promise;
   }
 }

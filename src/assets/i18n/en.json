@@ -1804,6 +1804,14 @@
       "cornices": "Cornices",
       "no_distinct_avalanche_problem": "No distinct avalanche problem"
     },
+    "progress": {
+      "bulletins": "Bulletins (days)",
+      "observations": "Observations (2-week periods)",
+      "dangerSourceVariants": "Danger sources (days)",
+      "blogs": "Blogs (regions)",
+      "stress": "Stress levels",
+      "weather": "Weather station"
+    },
     "matrix": {
       "snowpackStability": {
         "good": "Good",

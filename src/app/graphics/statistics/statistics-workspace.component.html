@@ -212,6 +212,38 @@
   <div class="alert alert-danger" role="alert">{{ error }}</div>
 }
 
+@if (showProgress()) {
+  <div class="statistics-progress" role="status" aria-live="polite">
+    <div class="statistics-progress-header">
+      <span>{{ "graphics.label.loading" | translate }}</span>
+      <span>{{ progressPercent() }} %</span>
+    </div>
+    <div
+      class="progress"
+      role="progressbar"
+      [attr.aria-label]="'graphics.label.loading' | translate"
+      [attr.aria-valuenow]="progressPercent()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="progress-bar progress-bar-striped progress-bar-animated" [style.width.%]="progressPercent()"></div>
+    </div>
+    <ul class="statistics-progress-sources">
+      @for (source of progress(); track source.source) {
+        <li [class.is-done]="source.done === source.total">
+          <i
+            class="ph"
+            [class.ph-check]="source.done === source.total"
+            [class.ph-spinner-gap]="source.done < source.total"
+          ></i>
+          {{ "graphics.progress." + source.source | translate }}
+          <span class="text-muted">{{ source.done }}/{{ source.total }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+}
+
 <!-- 3. plots, 4. export -->
 <div class="statistics-results" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
   @for (card of cards(); track card.plot.id) {
