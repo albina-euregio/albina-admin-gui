@@ -16,7 +16,8 @@ import * as echarts from "echarts/core";
 import { SVGRenderer } from "echarts/renderers";
 
 import type { DangerSourceVariantModel } from "../../src/app/danger-sources/models/danger-source-variant.model";
-import { toDataUrl } from "../../src/app/graphics/statistics/core/icons";
+import type { Bulletin } from "../../src/app/models/CAAMLv6";
+import { toDataUrl } from "../../src/app/plots/statistics/core/icons";
 import type {
   MicroRegionOutlines,
   PlotDefinition,
@@ -26,10 +27,9 @@ import type {
   StatisticsIcons,
   StatisticsObservation,
   StatisticsQuery,
-} from "../../src/app/graphics/statistics/core/plot-definition";
-import { renderSvg } from "../../src/app/graphics/statistics/core/plot-export";
-import { PLOT_STYLES } from "../../src/app/graphics/statistics/core/plot-styles";
-import type { Bulletin } from "../../src/app/models/CAAMLv6";
+} from "../../src/app/plots/statistics/core/plot-definition";
+import { renderSvg } from "../../src/app/plots/statistics/core/plot-export";
+import { PLOT_STYLES } from "../../src/app/plots/statistics/core/plot-styles";
 
 /** Shared fixtures for the statistics plot specs. */
 

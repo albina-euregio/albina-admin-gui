@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { dangerRatingMicroRegionsPlot } from "../../../src/app/graphics/statistics/plots/danger-rating-micro-regions";
-import { dangerRatingMicroRegionsBarsPlot as plot } from "../../../src/app/graphics/statistics/plots/danger-rating-micro-regions-bars";
+import { dangerRatingMicroRegionsPlot } from "../../../src/app/plots/statistics/plots/danger-rating-micro-regions";
+import { dangerRatingMicroRegionsBarsPlot as plot } from "../../../src/app/plots/statistics/plots/danger-rating-micro-regions-bars";
 import { bulletin, data, optionOf, query, renderPlot, seriesOf } from "../utils";
 
 const bulletins = [
@@ -30,5 +30,5 @@ test("stacks the danger levels in their EAWS colours to 100 %", () => {
 });
 
 test("renders", () => {
-  expect(renderPlot(plot, data({ bulletins }), query())).toContain("Danger rating by micro-regions");
+  expect(renderPlot(plot, data({ bulletins }), query(), "screen")).toContain("Danger rating by micro-regions");
 });

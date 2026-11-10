@@ -2,17 +2,14 @@ import { expect, test } from "@playwright/test";
 import { of } from "rxjs";
 import { delay, finalize } from "rxjs/operators";
 
-import { bulletinRequestCount, loadBulletins } from "../../src/app/graphics/statistics/sources/bulletins.source";
+import type { AlbinaObservationsService } from "../../src/app/observations/observations.service";
+import { bulletinRequestCount, loadBulletins } from "../../src/app/plots/statistics/sources/bulletins.source";
 import {
   LoadProgress,
   progressFraction,
   type SourceProgress,
-} from "../../src/app/graphics/statistics/sources/load-progress";
-import {
-  loadObservations,
-  observationRequestCount,
-} from "../../src/app/graphics/statistics/sources/observations.source";
-import type { AlbinaObservationsService } from "../../src/app/observations/observations.service";
+} from "../../src/app/plots/statistics/sources/load-progress";
+import { loadObservations, observationRequestCount } from "../../src/app/plots/statistics/sources/observations.source";
 import type { BulletinsService } from "../../src/app/providers/bulletins-service/bulletins.service";
 import { bulletin } from "./utils";
 

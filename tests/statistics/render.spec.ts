@@ -3,10 +3,10 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { PLOT_STYLE_IDS, type PlotDefinition } from "../../src/app/graphics/statistics/core/plot-definition";
-import { renderSvg } from "../../src/app/graphics/statistics/core/plot-export";
-import { plotsOfCategory, STATISTICS_PLOTS } from "../../src/app/graphics/statistics/core/plot-registry";
-import { PLOT_STYLES } from "../../src/app/graphics/statistics/core/plot-styles";
+import { PLOT_STYLE_IDS, type PlotDefinition } from "../../src/app/plots/statistics/core/plot-definition";
+import { renderSvg } from "../../src/app/plots/statistics/core/plot-export";
+import { plotsOfCategory, STATISTICS_PLOTS } from "../../src/app/plots/statistics/core/plot-registry";
+import { PLOT_STYLES } from "../../src/app/plots/statistics/core/plot-styles";
 import {
   bulletin,
   data,
@@ -83,12 +83,12 @@ function queryFor(plot: PlotDefinition<unknown>) {
 test("every plot is registered once and belongs to one tab", () => {
   const ids = STATISTICS_PLOTS.map((plot) => plot.id);
   expect(new Set(ids).size).toBe(ids.length);
-  expect(plotsOfCategory("daily").length + plotsOfCategory("season").length).toBe(ids.length);
+  expect(plotsOfCategory("micro-region-level").length + plotsOfCategory("region-level").length).toBe(ids.length);
   expect(ids).toHaveLength(16);
 });
 
 test("every plot folder has its own spec in tests/statistics/plots", () => {
-  const plotsDir = path.resolve(__dirname, "../../src/app/graphics/statistics/plots");
+  const plotsDir = path.resolve(__dirname, "../../src/app/plots/statistics/plots");
   const folders = fs.readdirSync(plotsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory());
   expect(folders.length).toBeGreaterThan(0);
   for (const folder of folders) {
@@ -100,7 +100,7 @@ test("every plot folder has its own spec in tests/statistics/plots", () => {
 test("every plot has a translated title and description", () => {
   for (const plot of STATISTICS_PLOTS) {
     for (const key of ["title", "description"]) {
-      const i18nKey = `graphics.plots.${plot.id}.${key}`;
+      const i18nKey = `plots.plots.${plot.id}.${key}`;
       expect(translate(i18nKey), i18nKey).not.toBe(i18nKey);
     }
   }
@@ -129,9 +129,9 @@ for (const plot of STATISTICS_PLOTS) {
           expect(rest.trim(), tag.slice(0, 200)).toMatch(/^\/?>$/);
         }
         // all texts are translated
-        expect(svg).not.toMatch(/graphics\.[a-zA-Z]/);
+        expect(svg).not.toMatch(/\bplots\.[a-zA-Z]/);
         if (style.showTitle) {
-          expect(svg).toContain(escapeXml(translate(`graphics.plots.${plot.id}.title`)));
+          expect(svg).toContain(escapeXml(translate(`plots.plots.${plot.id}.title`)));
         }
         // at least some data is drawn
         expect(svg).toMatch(/<(path|rect)\b/);

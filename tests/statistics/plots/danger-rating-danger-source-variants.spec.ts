@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { dangerRatingDangerSourceVariantsPlot as plot } from "../../../src/app/graphics/statistics/plots/danger-rating-danger-source-variants";
+import { dangerRatingDangerSourceVariantsPlot as plot } from "../../../src/app/plots/statistics/plots/danger-rating-danger-source-variants";
 import { data, day, optionOf, query, renderPlot, seriesOf, variant } from "../utils";
 
 const dangerSourceVariants = [
@@ -44,5 +44,5 @@ test("draws one line per danger source", () => {
     "Old snow",
     "Wind slab",
   ]);
-  expect(renderPlot(plot, data({ dangerSourceVariants }), q)).toContain("Danger rating of danger sources");
+  expect(renderPlot(plot, data({ dangerSourceVariants }), q, "screen")).toContain("Danger rating of danger sources");
 });

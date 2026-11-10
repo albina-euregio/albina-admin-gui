@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import type { MicroRegionOutlines } from "../../../src/app/graphics/statistics/core/plot-definition";
-import { observationsMicroRegionsPlot as plot } from "../../../src/app/graphics/statistics/plots/observations-micro-regions";
+import type { MicroRegionOutlines } from "../../../src/app/plots/statistics/core/plot-definition";
+import { observationsMicroRegionsPlot as plot } from "../../../src/app/plots/statistics/plots/observations-micro-regions";
 import { data, microRegionOutlines, observation, optionOf, query, renderPlot, seriesOf, type Loose } from "../utils";
 
 const outlines: MicroRegionOutlines = microRegionOutlines(["AT-07-01", "AT-07-02", "AT-07-03"]);

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { DAY_MS } from "../../../src/app/graphics/statistics/core/time-series";
-import { dangerRatingAltitudePlot } from "../../../src/app/graphics/statistics/plots/danger-rating-altitude";
+import { DAY_MS } from "../../../src/app/plots/statistics/core/time-series";
+import { dangerRatingAltitudePlot } from "../../../src/app/plots/statistics/plots/danger-rating-altitude";
 import { bulletin, data, day, optionOf, query, renderPlot, seriesOf } from "../utils";
 
 const d1 = day("2026-01-01");
@@ -71,7 +71,7 @@ test("has one coloured series per occurring danger level, unknown in white", () 
 });
 
 test("renders the micro-region as subtitle", () => {
-  const svg = renderPlot(dangerRatingAltitudePlot, data({ bulletins }), q);
+  const svg = renderPlot(dangerRatingAltitudePlot, data({ bulletins }), q, "screen");
   expect(svg).toContain("Danger rating by elevation");
   expect(svg).toContain("Region AT-07-01");
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { matrixParameterPlots } from "../../../src/app/graphics/statistics/plots/danger-source-variants-matrix-parameter";
+import { matrixParameterPlots } from "../../../src/app/plots/statistics/plots/danger-source-variants-matrix-parameter";
 import { data, day, optionOf, query, renderPlot, seriesOf, variant, type Loose } from "../utils";
 
 const dangerSourceVariants = [
@@ -22,7 +22,7 @@ test("the three parameters share one implementation", () => {
     "danger-source-variants-avalanche-size",
   ]);
   for (const plot of matrixParameterPlots) {
-    expect(plot.category, plot.id).toBe("daily");
+    expect(plot.category, plot.id).toBe("micro-region-level");
     expect(plot.requires, plot.id).toEqual(["dangerSourceVariants"]);
     expect(plot.constraints?.microRegions, plot.id).toEqual([1, 1]);
   }
@@ -90,6 +90,6 @@ test("the classes are drawn as background bands", () => {
 
 test("renders", () => {
   for (const plot of matrixParameterPlots) {
-    expect(renderPlot(plot, data({ dangerSourceVariants }), q), plot.id).toContain("Region AT-07-01");
+    expect(renderPlot(plot, data({ dangerSourceVariants }), q, "screen"), plot.id).toContain("Region AT-07-01");
   }
 });

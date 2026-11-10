@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { stressLevelPlot as plot } from "../../../src/app/graphics/statistics/plots/stress-level";
+import { stressLevelPlot as plot } from "../../../src/app/plots/statistics/plots/stress-level";
 import { bulletin, data, day, optionOf, query, renderPlot, seriesOf } from "../utils";
 
 const input = data({

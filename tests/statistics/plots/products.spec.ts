@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { productsPlot as plot } from "../../../src/app/graphics/statistics/plots/products";
+import { productsPlot as plot } from "../../../src/app/plots/statistics/plots/products";
 import { bulletin, data, day, optionOf, query, renderPlot, seriesOf } from "../utils";
 
 const blogItem = (published: string) => ({ id: 1, title: "", published, categories: [] });

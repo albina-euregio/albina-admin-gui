@@ -39,7 +39,7 @@
     "snowpack": "SNOWPACK",
     "geosphere": "GeoSphere",
     "lineaexport": "LINEA",
-    "graphics": "Graphics",
+    "plots": "Plots",
     "icon": "Weather"
   },
   "weather": {
@@ -1639,10 +1639,10 @@
       "description": "## Description\n\nPlease provide a detailed description of the bug including screenshots if possible."
     }
   },
-  "graphics": {
+  "plots": {
     "title": {
-      "daily": "Daily statistics",
-      "season": "Season statistics"
+      "microRegions": "Micro-region plots",
+      "regions": "Region-level plots"
     },
     "label": {
       "startDate": "Start date",

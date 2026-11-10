@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { dangerPatternMicroRegionsPlot as plot } from "../../../src/app/graphics/statistics/plots/danger-pattern-micro-regions";
-import { dangerPatterns } from "../../../src/app/graphics/statistics/plots/danger-pattern-micro-regions/danger-pattern-micro-regions.data";
+import { dangerPatternMicroRegionsPlot as plot } from "../../../src/app/plots/statistics/plots/danger-pattern-micro-regions";
+import { dangerPatterns } from "../../../src/app/plots/statistics/plots/danger-pattern-micro-regions/danger-pattern-micro-regions.data";
 import { bulletin, data, day, optionOf, query, renderPlot, seriesOf } from "../utils";
 
 const bulletins = [
@@ -18,14 +18,15 @@ test("reads DP1–DP10 from the Tyrolean custom data", () => {
 
 test("weights the patterns by micro-regions", () => {
   const result = plot.compute(data({ bulletins }), query());
-  expect(result.timestamps).toEqual([day("2026-01-01")]);
-  // DP2: 3 + 1 micro-regions, DP10: 3 micro-regions
-  expect(result.shares[2][0]).toBeCloseTo((4 / 7) * 100);
-  expect(result.shares[10][0]).toBeCloseTo((3 / 7) * 100);
-  expect(result.shares[1]).toEqual([0]);
+  // days with bulletins but without patterns still count (AT-07-01 on 2 January)
+  expect(result.timestamps).toEqual([day("2026-01-01"), day("2026-01-02")]);
+  // share of the 4 covered micro-regions: DP2 in 3 + 1, DP10 in 3
+  expect(result.shares[2]).toEqual([100, 0]);
+  expect(result.shares[10]).toEqual([75, 0]);
+  expect(result.shares[1]).toEqual([0, 0]);
 
   const tyrol = plot.compute(data({ bulletins }), query({ regionCodes: ["AT-07"] }));
-  expect(tyrol.shares[2]).toEqual([50]);
+  expect(tyrol.shares[2]).toEqual([100, 0]);
 });
 
 test("is a heatmap over every day of the range, zero cells left out", () => {

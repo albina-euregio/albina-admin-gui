@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { dangerRatingMicroRegionsPlot as plot } from "../../../src/app/graphics/statistics/plots/danger-rating-micro-regions";
+import { dangerRatingMicroRegionsPlot as plot } from "../../../src/app/plots/statistics/plots/danger-rating-micro-regions";
 import { bulletin, data, day, optionOf, query, renderPlot, seriesOf } from "../utils";
 
 const bulletins = [

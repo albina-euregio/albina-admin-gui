@@ -1,17 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-import { formatDangerLevel } from "../../src/app/graphics/statistics/core/danger-rating";
-import { toDataUrl } from "../../src/app/graphics/statistics/core/icons";
-import { applyPlotStyle, PLOT_STYLES } from "../../src/app/graphics/statistics/core/plot-styles";
+import { formatDangerLevel } from "../../src/app/plots/statistics/core/danger-rating";
+import { toDataUrl } from "../../src/app/plots/statistics/core/icons";
+import { applyPlotStyle, PLOT_STYLES } from "../../src/app/plots/statistics/core/plot-styles";
 import {
   chunkDateRange,
-  currentSeason,
   dayTimestamp,
   mapWithConcurrency,
   mergeSeries,
+  season,
   toPoints,
-} from "../../src/app/graphics/statistics/core/time-series";
-import { toStatisticsObservation } from "../../src/app/graphics/statistics/sources/observation-projection";
+} from "../../src/app/plots/statistics/core/time-series";
+import { toStatisticsObservation } from "../../src/app/plots/statistics/sources/observation-projection";
 import { day, type Loose } from "./utils";
 
 test.describe("time series helpers", () => {
@@ -42,9 +42,10 @@ test.describe("time series helpers", () => {
   });
 
   test("currentSeason runs from 1 November to today, at most to 31 May", () => {
-    expect(currentSeason(new Date(2026, 10, 15))).toEqual({ start: "2026-11-01", end: "2026-11-15" });
-    expect(currentSeason(new Date(2027, 2, 3))).toEqual({ start: "2026-11-01", end: "2027-03-03" });
-    expect(currentSeason(new Date(2027, 6, 20))).toEqual({ start: "2026-11-01", end: "2027-05-31" });
+    expect(season(0, new Date(2026, 10, 15))).toEqual({ start: "2026-11-01", end: "2026-11-15" });
+    expect(season(0, new Date(2027, 2, 3))).toEqual({ start: "2026-11-01", end: "2027-03-03" });
+    expect(season(0, new Date(2027, 6, 20))).toEqual({ start: "2026-11-01", end: "2027-05-31" });
+    expect(season(1, new Date(2028, 6, 20))).toEqual({ start: "2026-11-01", end: "2027-05-31" });
   });
 
   test("chunkDateRange splits a range in chunks of at most n days", () => {

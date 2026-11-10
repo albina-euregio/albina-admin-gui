@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { avalancheActivityIndexPlot as plot } from "../../../src/app/graphics/statistics/plots/avalanche-activity-index";
+import { avalancheActivityIndexPlot as plot } from "../../../src/app/plots/statistics/plots/avalanche-activity-index";
 import { data, day, observation, optionOf, query, renderPlot, seriesOf } from "../utils";
 
 const observations = [

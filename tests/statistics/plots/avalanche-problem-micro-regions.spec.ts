@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { avalancheProblemMicroRegionsPlot as plot } from "../../../src/app/graphics/statistics/plots/avalanche-problem-micro-regions";
+import { avalancheProblemMicroRegionsPlot as plot } from "../../../src/app/plots/statistics/plots/avalanche-problem-micro-regions";
 import { bulletin, data, day, optionOf, query, renderPlot, seriesOf, type Loose } from "../utils";
 
 const bulletins = [
@@ -14,11 +14,12 @@ const bulletins = [
 
 test("only shows problems that occur, weighted by micro-regions", () => {
   const result = plot.compute(data({ bulletins }), query());
-  expect(result.timestamps).toEqual([day("2026-01-01")]);
-  // wind slab: 3 + 1 micro-regions, new snow: 3 micro-regions
+  // days with bulletins but without problems still count (AT-07-01 on 2 January)
+  expect(result.timestamps).toEqual([day("2026-01-01"), day("2026-01-02")]);
+  // share of the 4 covered micro-regions: wind slab in 3 + 1, new snow in 3
   expect(result.rows.map((row) => row.problem)).toEqual(["new_snow", "wind_slab"]);
-  expect(result.rows[0].shares[0]).toBeCloseTo((3 / 7) * 100);
-  expect(result.rows[1].shares[0]).toBeCloseTo((4 / 7) * 100);
+  expect(result.rows[0].shares).toEqual([75, 0]);
+  expect(result.rows[1].shares).toEqual([100, 0]);
 });
 
 test("is empty without avalanche problems", () => {

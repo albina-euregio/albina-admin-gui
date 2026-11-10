@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { dangerRatingDistributionPlot as plot } from "../../../src/app/graphics/statistics/plots/danger-rating-distribution";
+import { dangerRatingDistributionPlot as plot } from "../../../src/app/plots/statistics/plots/danger-rating-distribution";
 import { bulletin, data, optionOf, query, renderPlot, seriesOf, type Loose } from "../utils";
 
 const bulletins = [
@@ -40,5 +40,5 @@ test("draws the reference in grey next to the coloured distribution, N in the su
     "#000000",
   ]);
   expect((option.title as Record<string, unknown>).subtext).toBe("N = 3");
-  expect(renderPlot(plot, data({ bulletins }), query())).toContain("N = 3");
+  expect(renderPlot(plot, data({ bulletins }), query(), "screen")).toContain("N = 3");
 });

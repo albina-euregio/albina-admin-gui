@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { observationsPlot as plot } from "../../../src/app/graphics/statistics/plots/observations";
+import { observationsPlot as plot } from "../../../src/app/plots/statistics/plots/observations";
 import { data, day, observation, optionOf, query, renderPlot, seriesOf } from "../utils";
 
 const observations = [
@@ -43,5 +43,5 @@ test("draws precipitation on the right axis with the station as subtitle", () =>
     ["bar", "Avalanches", 0],
     ["line", "Precipitation", 1],
   ]);
-  expect(renderPlot(plot, data({ observations, weather }), query())).toContain("Test station");
+  expect(renderPlot(plot, data({ observations, weather }), query(), "screen")).toContain("Test station");
 });

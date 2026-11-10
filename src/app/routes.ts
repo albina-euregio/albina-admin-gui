@@ -62,11 +62,11 @@ export default [
     loadChildren: () => import("./modelling/routes"),
   },
   {
-    path: "graphics",
-    title: "sidebar.graphics",
+    path: "plots",
+    title: "sidebar.plots",
     component: FullLayoutComponent,
     canActivate: [AuthGuard],
-    loadChildren: () => import("./graphics/routes"),
+    loadChildren: () => import("./plots/routes"),
   },
   {
     path: "icon",

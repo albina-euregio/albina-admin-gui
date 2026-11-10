@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { dangerRatingPlot } from "../../../src/app/graphics/statistics/plots/danger-rating";
+import { dangerRatingPlot } from "../../../src/app/plots/statistics/plots/danger-rating";
 import { bulletin, data, day, optionOf, query, renderPlot, seriesOf, type Loose } from "../utils";
 
 const bulletins = [
