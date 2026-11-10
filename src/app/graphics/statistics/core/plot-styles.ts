@@ -95,7 +95,17 @@ export function applyPlotStyle(option: EChartsOption, style: PlotStyle): ECharts
     axisLine: { ...(axis["axisLine"] as AnyRecord), lineStyle: { width: style.lineWidth / 2 } },
   });
 
+  // free space around the plot area: title and legend on top/bottom, colour bar on the right
+  const margins = {
+    left: gap,
+    right: gap + (visualMaps.length ? fontSize * 4 : 0),
+    top: titleHeight + (showLegend && style.legend === "top" ? legendHeight : 0) + gap,
+    bottom: gap + (showLegend && style.legend === "bottom" ? legendHeight : 0),
+  };
+
   const styleSeries = (series: AnyRecord): AnyRecord => {
+    // maps lay themselves out like a grid, keeping the aspect ratio
+    if (series["type"] === "map") return { ...margins, ...series };
     if (series["type"] !== "line") return series;
     const lineStyle = (series["lineStyle"] ?? {}) as AnyRecord;
     return {
@@ -130,13 +140,7 @@ export function applyPlotStyle(option: EChartsOption, style: PlotStyle): ECharts
           pageIconSize: Math.round(fontSize * 0.9),
         }))
       : { show: false },
-    grid: asArray(option.grid as AnyRecord | AnyRecord[]).map((grid) => ({
-      left: gap,
-      right: gap + (visualMaps.length ? fontSize * 4 : 0),
-      top: titleHeight + (showLegend && style.legend === "top" ? legendHeight : 0) + gap,
-      bottom: gap + (showLegend && style.legend === "bottom" ? legendHeight : 0),
-      ...grid,
-    })),
+    grid: asArray(option.grid as AnyRecord | AnyRecord[]).map((grid) => ({ ...margins, ...grid })),
     xAxis: asArray(option.xAxis as AnyRecord | AnyRecord[]).map(styleAxis),
     yAxis: asArray(option.yAxis as AnyRecord | AnyRecord[]).map(styleAxis),
     series: asArray(option.series as AnyRecord | AnyRecord[]).map(styleSeries),

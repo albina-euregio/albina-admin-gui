@@ -9,6 +9,7 @@ import { dangerRatingMicroRegionsPlot } from "../plots/danger-rating-micro-regio
 import { dangerRatingMicroRegionsBarsPlot } from "../plots/danger-rating-micro-regions-bars";
 import { matrixParameterPlots } from "../plots/danger-source-variants-matrix-parameter";
 import { observationsPlot } from "../plots/observations";
+import { observationsMicroRegionsPlot } from "../plots/observations-micro-regions";
 import { productsPlot } from "../plots/products";
 import { stressLevelPlot } from "../plots/stress-level";
 import type { PlotCategory, PlotDefinition } from "./plot-definition";
@@ -20,6 +21,7 @@ import type { PlotCategory, PlotDefinition } from "./plot-definition";
  */
 export const STATISTICS_PLOTS: readonly PlotDefinition<unknown>[] = [
   observationsPlot,
+  observationsMicroRegionsPlot,
   avalancheActivityIndexPlot,
   dangerRatingPlot,
   dangerRatingAltitudePlot,

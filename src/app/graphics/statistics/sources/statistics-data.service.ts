@@ -6,6 +6,7 @@ import { AlbinaObservationsService } from "app/observations/observations.service
 import { AuthenticationService } from "app/providers/authentication-service/authentication.service";
 import { BlogService } from "app/providers/blog-service/blog.service";
 import { BulletinsService } from "app/providers/bulletins-service/bulletins.service";
+import { RegionsService } from "app/providers/regions-service/regions.service";
 import { UserService } from "app/providers/user-service/user.service";
 
 import type { DataKey, PlotDefinition, StatisticsData, StatisticsQuery } from "../core/plot-definition";
@@ -14,6 +15,7 @@ import { loadBlogs } from "./blogs.source";
 import { bulletinRequestCount, loadBulletins } from "./bulletins.source";
 import { loadDangerSourceVariants } from "./danger-source-variants.source";
 import { LoadProgress, type ProgressStep, type SourceProgress } from "./load-progress";
+import { loadMicroRegionOutlines } from "./micro-region-outlines.source";
 import { loadObservations, observationRequestCount } from "./observations.source";
 import { loadStress } from "./stress.source";
 import { loadWeather } from "./weather.source";
@@ -25,6 +27,7 @@ export const EMPTY_STATISTICS_DATA: StatisticsData = {
   blogs: [],
   stress: {},
   weather: null,
+  microRegionOutlines: null,
 };
 
 /**
@@ -40,6 +43,7 @@ export class StatisticsDataService {
   private readonly bulletinsService = inject(BulletinsService);
   private readonly dangerSourcesService = inject(DangerSourcesService);
   private readonly observationsService = inject(AlbinaObservationsService);
+  private readonly regionsService = inject(RegionsService);
   private readonly translateService = inject(TranslateService);
   private readonly userService = inject(UserService);
 
@@ -70,33 +74,47 @@ export class StatisticsDataService {
   ): Promise<StatisticsData> {
     const progress = new LoadProgress(onProgress);
     const { startDate, endDate } = query;
-    const [bulletins, observations, dangerSourceVariants, blogs, stress, weather] = await Promise.all([
-      required.has("bulletins") ? this.loadBulletins(query, progress) : EMPTY_STATISTICS_DATA.bulletins,
-      required.has("observations")
-        ? this.cached(
-            ["observations", startDate, endDate],
-            progress.start("observations", observationRequestCount(startDate, endDate)),
-            (onStep) => loadObservations(this.observationsService, startDate, endDate, onStep),
-          )
-        : EMPTY_STATISTICS_DATA.observations,
-      required.has("dangerSourceVariants") ? this.loadDangerSourceVariants(query, progress) : [],
-      required.has("blogs") ? this.loadBlogs(query, progress) : EMPTY_STATISTICS_DATA.blogs,
-      required.has("stress")
-        ? this.cached(["stress", startDate, endDate], progress.start("stress", 1), () =>
-            loadStress(this.userService, startDate, endDate),
-          )
-        : EMPTY_STATISTICS_DATA.stress,
-      required.has("weather") && query.stationUrl
-        ? this.cached(["weather", query.stationUrl, startDate, endDate], progress.start("weather", 1), () =>
-            loadWeather(query.stationUrl, startDate, endDate).catch((error) => {
-              // weather is optional: the plots are still useful without it
-              console.warn("Failed to load weather station data", error);
-              return null;
-            }),
-          )
-        : null,
-    ]);
-    return { bulletins, observations, dangerSourceVariants, blogs, stress, weather } as StatisticsData;
+    const [bulletins, observations, dangerSourceVariants, blogs, stress, weather, microRegionOutlines] =
+      await Promise.all([
+        required.has("bulletins") ? this.loadBulletins(query, progress) : EMPTY_STATISTICS_DATA.bulletins,
+        required.has("observations")
+          ? this.cached(
+              ["observations", startDate, endDate],
+              progress.start("observations", observationRequestCount(startDate, endDate)),
+              (onStep) => loadObservations(this.observationsService, startDate, endDate, onStep),
+            )
+          : EMPTY_STATISTICS_DATA.observations,
+        required.has("dangerSourceVariants") ? this.loadDangerSourceVariants(query, progress) : [],
+        required.has("blogs") ? this.loadBlogs(query, progress) : EMPTY_STATISTICS_DATA.blogs,
+        required.has("stress")
+          ? this.cached(["stress", startDate, endDate], progress.start("stress", 1), () =>
+              loadStress(this.userService, startDate, endDate),
+            )
+          : EMPTY_STATISTICS_DATA.stress,
+        required.has("weather") && query.stationUrl
+          ? this.cached(["weather", query.stationUrl, startDate, endDate], progress.start("weather", 1), () =>
+              loadWeather(query.stationUrl, startDate, endDate).catch((error) => {
+                // weather is optional: the plots are still useful without it
+                console.warn("Failed to load weather station data", error);
+                return null;
+              }),
+            )
+          : null,
+        required.has("microRegionOutlines")
+          ? this.cached(["microRegionOutlines"], progress.start("microRegionOutlines", 1), () =>
+              loadMicroRegionOutlines(this.regionsService),
+            )
+          : null,
+      ]);
+    return {
+      bulletins,
+      observations,
+      dangerSourceVariants,
+      blogs,
+      stress,
+      weather,
+      microRegionOutlines,
+    } as StatisticsData;
   }
 
   private loadBulletins(query: StatisticsQuery, progress: LoadProgress) {

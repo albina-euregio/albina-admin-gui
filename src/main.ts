@@ -12,7 +12,7 @@ import { provideZoneChangeDetection } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { provideRouter, TitleStrategy, withHashLocation } from "@angular/router";
 import { provideTranslateService } from "@ngx-translate/core";
-import { BarChart, CustomChart, HeatmapChart, LineChart, ScatterChart } from "echarts/charts";
+import { BarChart, CustomChart, HeatmapChart, LineChart, MapChart, ScatterChart } from "echarts/charts";
 import {
   DatasetComponent,
   DataZoomComponent,
@@ -47,6 +47,7 @@ echarts.use([
   HeatmapChart,
   LegendComponent,
   LineChart,
+  MapChart,
   MarkAreaComponent,
   MarkLineComponent,
   PolarComponent,

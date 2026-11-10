@@ -1694,6 +1694,10 @@
         "title": "Observations",
         "description": "Number of observations and avalanches per day. If a weather station is selected, its daily precipitation is shown as well."
       },
+      "observations-micro-regions": {
+        "title": "Observations per micro-region",
+        "description": "Total number of observations per micro-region in the selected period. Shows the micro-regions selected on the map, or all of them if none is selected."
+      },
       "avalanche-activity-index": {
         "title": "Avalanche activity index",
         "description": "Avalanche activity index (sum of avalanches weighted by size: 0.01, 0.1, 1, 10, 100) and the number of avalanches per trigger type and day."
@@ -1810,7 +1814,8 @@
       "dangerSourceVariants": "Danger sources (days)",
       "blogs": "Blogs (regions)",
       "stress": "Stress levels",
-      "weather": "Weather station"
+      "weather": "Weather station",
+      "microRegionOutlines": "Micro-region outlines"
     },
     "matrix": {
       "snowpackStability": {

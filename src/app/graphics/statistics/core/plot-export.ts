@@ -23,6 +23,36 @@ export async function exportPlot(
   return rasterize(svg, size, style.pixelRatio, style.background);
 }
 
+/**
+ * Removes the series the user disabled via the legend, so they neither appear in the plot nor in its legend.
+ * `selected` is the merged `legend.selected` map of the live chart (series name → visible).
+ */
+export function withoutDisabledSeries(option: EChartsOption, selected: Record<string, boolean>): EChartsOption {
+  const isDisabled = (name: unknown) => typeof name === "string" && selected[name] === false;
+  if (!Object.values(selected).includes(false) || !option.series) return option;
+  const series = (Array.isArray(option.series) ? option.series : [option.series]).filter((s) => !isDisabled(s.name));
+  const legend = Array.isArray(option.legend)
+    ? option.legend.map(withoutDisabledLegendData)
+    : option.legend && withoutDisabledLegendData(option.legend);
+  return { ...option, series, legend };
+
+  function withoutDisabledLegendData<T extends { data?: unknown[] }>(legend: T): T {
+    if (!legend.data) return legend;
+    return {
+      ...legend,
+      data: legend.data.filter(
+        (item) => !isDisabled(typeof item === "object" && item !== null ? (item as { name?: unknown }).name : item),
+      ),
+    };
+  }
+}
+
+/** Merged `legend.selected` map of a rendered chart. */
+export function legendSelection(chart: { getOption(): unknown }): Record<string, boolean> {
+  const legends = (chart.getOption() as { legend?: { selected?: Record<string, boolean> }[] }).legend ?? [];
+  return Object.assign({}, ...legends.map((legend) => legend.selected ?? {}));
+}
+
 export function renderSvg(option: EChartsOption, style: PlotStyle, size: { width: number; height: number }): string {
   const chart = echarts.init(null, null, { renderer: "svg", ssr: true, width: size.width, height: size.height });
   try {

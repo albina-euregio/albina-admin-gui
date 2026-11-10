@@ -7,7 +7,17 @@ import { PLOT_STYLE_IDS, type PlotDefinition } from "../../src/app/graphics/stat
 import { renderSvg } from "../../src/app/graphics/statistics/core/plot-export";
 import { plotsOfCategory, STATISTICS_PLOTS } from "../../src/app/graphics/statistics/core/plot-registry";
 import { PLOT_STYLES } from "../../src/app/graphics/statistics/core/plot-styles";
-import { bulletin, data, day, observation, query, renderContext, translate, variant } from "./utils";
+import {
+  bulletin,
+  data,
+  day,
+  microRegionOutlines,
+  observation,
+  query,
+  renderContext,
+  translate,
+  variant,
+} from "./utils";
 
 /**
  * Renders every registered plot in every style preset with the ECharts SSR SVG renderer, as the
@@ -58,6 +68,7 @@ const fixture = data({
   ],
   stress: { alice: dates.map((date, i) => ({ date, stressLevel: 30 + 10 * i })) } as never,
   weather: { timestamps: dates.map(day), values: [0, 4, 12, 3, 0] },
+  microRegionOutlines: microRegionOutlines(["AT-07-01", "AT-07-02"]),
 });
 
 function queryFor(plot: PlotDefinition<unknown>) {
@@ -73,7 +84,7 @@ test("every plot is registered once and belongs to one tab", () => {
   const ids = STATISTICS_PLOTS.map((plot) => plot.id);
   expect(new Set(ids).size).toBe(ids.length);
   expect(plotsOfCategory("daily").length + plotsOfCategory("season").length).toBe(ids.length);
-  expect(ids).toHaveLength(15);
+  expect(ids).toHaveLength(16);
 });
 
 test("every plot folder has its own spec in tests/statistics/plots", () => {

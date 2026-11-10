@@ -3,6 +3,7 @@ import type { Bulletin } from "app/models/CAAMLv6";
 import type { TeamStressLevels } from "app/models/stress-level.model";
 import type { BlogData } from "app/providers/blog-service/blog.service";
 import type { EChartsOption } from "echarts";
+import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 
 import type { DailySeries } from "./time-series";
 
@@ -14,6 +15,7 @@ export type DataKey =
   | "blogs"
   | "stress"
   | "weather"
+  | "microRegionOutlines"
   | "trainings"
   | "reference";
 
@@ -49,6 +51,9 @@ export interface PlotStyle {
   interactive: boolean;
 }
 
+/** Outlines of micro-regions (`@eaws/micro-regions`), keyed by `properties.id` (e.g. `AT-07-04-01`). */
+export type MicroRegionOutlines = FeatureCollection<MultiPolygon | Polygon, { id: string }>;
+
 /** A normalized avalanche/observation record, see `sources/observations.source.ts`. */
 export interface StatisticsObservation {
   type: string | undefined;
@@ -82,6 +87,7 @@ export interface StatisticsData {
   readonly blogs: readonly BlogData[];
   readonly stress: TeamStressLevels;
   readonly weather: DailySeries | null;
+  readonly microRegionOutlines: MicroRegionOutlines | null;
 }
 
 export interface StatisticsIcons {

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import type { EChartsOption } from "echarts";
-import { BarChart, CustomChart, HeatmapChart, LineChart } from "echarts/charts";
+import { BarChart, CustomChart, HeatmapChart, LineChart, MapChart } from "echarts/charts";
 import {
   DataZoomComponent,
   GridComponent,
@@ -18,6 +18,7 @@ import { SVGRenderer } from "echarts/renderers";
 import type { DangerSourceVariantModel } from "../../src/app/danger-sources/models/danger-source-variant.model";
 import { toDataUrl } from "../../src/app/graphics/statistics/core/icons";
 import type {
+  MicroRegionOutlines,
   PlotDefinition,
   PlotRenderContext,
   PlotStyleId,
@@ -41,6 +42,7 @@ echarts.use([
   HeatmapChart,
   LegendComponent,
   LineChart,
+  MapChart,
   MarkAreaComponent,
   SVGRenderer,
   TitleComponent,
@@ -114,6 +116,7 @@ export function data(overrides: Partial<StatisticsData> = {}): StatisticsData {
     blogs: [],
     stress: {},
     weather: null,
+    microRegionOutlines: null,
     ...overrides,
   };
 }
@@ -205,4 +208,30 @@ export type Loose = Record<string, any>;
 export function seriesOf(option: EChartsOption): Loose[] {
   const series = option.series;
   return (Array.isArray(series) ? series : series ? [series] : []) as Loose[];
+}
+
+/** Square outlines next to each other, one per micro-region. */
+export function microRegionOutlines(ids: string[]): MicroRegionOutlines {
+  return {
+    type: "FeatureCollection",
+    features: ids.map((id, i) => {
+      const [lng, lat] = [11 + i * 0.2, 47];
+      return {
+        type: "Feature",
+        properties: { id },
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [lng, lat],
+              [lng + 0.2, lat],
+              [lng + 0.2, lat + 0.2],
+              [lng, lat + 0.2],
+              [lng, lat],
+            ],
+          ],
+        },
+      };
+    }),
+  };
 }

@@ -16,7 +16,14 @@ import type { ECharts } from "echarts/core";
 import { NgxEchartsDirective } from "ngx-echarts";
 
 import { PLOT_STYLE_IDS, type PlotDefinition, type PlotStyleId } from "./core/plot-definition";
-import { copyBlobToClipboard, downloadBlob, exportPlot, type ExportFormat } from "./core/plot-export";
+import {
+  copyBlobToClipboard,
+  downloadBlob,
+  exportPlot,
+  type ExportFormat,
+  legendSelection,
+  withoutDisabledSeries,
+} from "./core/plot-export";
 import { applyPlotStyle, PLOT_STYLES } from "./core/plot-styles";
 
 /**
@@ -100,7 +107,8 @@ export class StatisticsPlotComponent {
     this.busy.set(true);
     this.error.set(null);
     try {
-      const blob = await exportPlot(optionFor(style.id), style, size, format);
+      const selected = this.chart ? legendSelection(this.chart) : {};
+      const blob = await exportPlot(withoutDisabledSeries(optionFor(style.id), selected), style, size, format);
       if (target === "clipboard") {
         await copyBlobToClipboard(blob);
         this.copied.set(true);
