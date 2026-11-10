@@ -1652,6 +1652,7 @@
       "loading": "Loading data…",
       "lastDays": "Last {{days}} days",
       "currentSeason": "Current season",
+      "lastSeason": "Last season",
       "plots": "Plots",
       "microRegions": "Micro-regions",
       "noMicroRegionsSelected": "none",

@@ -35,14 +35,14 @@ import type {
 } from "./core/plot-definition";
 import { plotsOfCategory } from "./core/plot-registry";
 import { PLOT_STYLES } from "./core/plot-styles";
-import { currentSeason, lastDays } from "./core/time-series";
+import { lastDays, season } from "./core/time-series";
 import { progressFraction, type SourceProgress } from "./sources/load-progress";
 import { StatisticsDataService } from "./sources/statistics-data.service";
 import { StatisticsPlotComponent } from "./statistics-plot.component";
 
 interface QuickRange {
   id: string;
-  days: number | "season";
+  days: number | "season" | "lastSeason";
 }
 
 const QUICK_RANGES: Record<PlotCategory, QuickRange[]> = {
@@ -51,11 +51,13 @@ const QUICK_RANGES: Record<PlotCategory, QuickRange[]> = {
     { id: "last30", days: 30 },
     { id: "last90", days: 90 },
     { id: "season", days: "season" },
+    { id: "lastSeason", days: "lastSeason" },
   ],
   season: [
     { id: "last90", days: 90 },
     { id: "last180", days: 180 },
     { id: "season", days: "season" },
+    { id: "lastSeason", days: "lastSeason" },
   ],
 };
 
@@ -229,7 +231,8 @@ export class StatisticsWorkspaceComponent {
   }
 
   protected applyQuickRange(range: QuickRange, load = true): void {
-    const { start, end } = range.days === "season" ? currentSeason() : lastDays(range.days);
+    const { start, end } =
+      range.days === "season" ? season() : range.days === "lastSeason" ? season(1) : lastDays(range.days);
     this.startDate.set(start);
     this.endDate.set(end);
     // only highlight the range once its data is loaded

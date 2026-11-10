@@ -89,9 +89,10 @@ export function lastDays(days: number, today = new Date()): { start: string; end
   return { start: toIsoDate(start), end: toIsoDate(today) };
 }
 
-/** The current winter season (1 November – 31 May), cut off at today. */
-export function currentSeason(today = new Date()): { start: string; end: string } {
-  const startYear = today.getMonth() >= 10 ? today.getFullYear() : today.getFullYear() - 1;
+/** The last winter season (1 November – 31 May), cut off at today. */
+export function season(seasonOffset = 0, today = new Date()): { start: string; end: string } {
+  const startYear =
+    today.getMonth() >= 10 ? today.getFullYear() - seasonOffset : today.getFullYear() - 1 - seasonOffset;
   const seasonEnd = `${startYear + 1}-05-31`;
   const todayIso = toIsoDate(today);
   return { start: `${startYear}-11-01`, end: todayIso < seasonEnd ? todayIso : seasonEnd };

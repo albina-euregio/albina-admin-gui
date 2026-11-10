@@ -121,6 +121,8 @@
         >
           @if (range.days === "season") {
             {{ "graphics.label.currentSeason" | translate }}
+          } @else if (range.days === "lastSeason") {
+            {{ "graphics.label.lastSeason" | translate }}
           } @else {
             {{ "graphics.label.lastDays" | translate: { days: range.days } }}
           }
