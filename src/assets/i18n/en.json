@@ -1648,6 +1648,7 @@
       "startDate": "Start date",
       "endDate": "End date",
       "loadData": "Load data",
+      "loadDataFirst": "Please load data to show chart",
       "loading": "Loading data…",
       "lastDays": "Last {{days}} days",
       "currentSeason": "Current season",

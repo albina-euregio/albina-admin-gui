@@ -182,7 +182,7 @@ export class StatisticsWorkspaceComponent {
           plot,
           optionFor: null,
           message: this.translateService.instant(
-            this.loading() ? "graphics.label.loading" : "graphics.label.selectPlots",
+            this.loading() ? "graphics.label.loading" : "graphics.label.loadDataFirst",
           ),
         };
       }
