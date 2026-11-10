@@ -8,10 +8,11 @@ import {
   signal,
   viewChild,
   afterNextRender,
+  effect,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import type { EChartsOption } from "echarts";
+import type { EChartsOption, MapSeriesOption } from "echarts";
 import type { ECharts } from "echarts/core";
 import { NgxEchartsDirective } from "ngx-echarts";
 
@@ -51,6 +52,8 @@ export class StatisticsPlotComponent {
   protected readonly styleIds = PLOT_STYLE_IDS;
   protected readonly styleId = signal<PlotStyleId>("screen");
   protected readonly style = computed(() => PLOT_STYLES[this.styleId()]);
+  protected readonly exportTitle = signal(false);
+  protected readonly showRegionNumbers = signal(true);
   protected readonly option = computed(() => {
     const optionFor = this.optionFor();
     return optionFor ? applyPlotStyle(optionFor(this.styleId()), this.style()) : null;
@@ -85,6 +88,28 @@ export class StatisticsPlotComponent {
       observer.observe(host);
       destroyRef.onDestroy(() => observer.disconnect());
     });
+    effect(() => {
+      const showTitle = this.exportTitle();
+      this.showRegionNumbers();
+      const chart = this.chart;
+      if (!chart) return;
+      const optionFor = this.optionFor();
+      if (!optionFor) return;
+
+      const option = applyPlotStyle(this.configureMap(optionFor(this.styleId())), {
+        ...this.style(),
+        showTitle,
+      });
+
+      chart.setOption(option, {
+        notMerge: false,
+        lazyUpdate: true,
+      });
+    });
+    effect(() => {
+      const style = this.style();
+      this.exportTitle.set(style.showTitle);
+    });
   }
 
   protected onChartInit(chart: ECharts): void {
@@ -99,7 +124,7 @@ export class StatisticsPlotComponent {
   protected async export(format: ExportFormat, target: "download" | "clipboard" = "download"): Promise<void> {
     const optionFor = this.optionFor();
     if (!optionFor) return;
-    const style = this.style();
+    const style = { ...this.style(), showTitle: this.exportTitle() };
     const size = {
       width: style.widthPx ?? this.chart?.getWidth() ?? 1000,
       height: style.widthPx ? style.heightPx : (this.chart?.getHeight() ?? style.heightPx),
@@ -108,7 +133,8 @@ export class StatisticsPlotComponent {
     this.error.set(null);
     try {
       const selected = this.chart ? legendSelection(this.chart) : {};
-      const blob = await exportPlot(withoutDisabledSeries(optionFor(style.id), selected), style, size, format);
+      const option = applyPlotStyle(withoutDisabledSeries(this.configureMap(optionFor(style.id)), selected), style);
+      const blob = await exportPlot(option, style, size, format);
       if (target === "clipboard") {
         await copyBlobToClipboard(blob);
         this.copied.set(true);
@@ -123,5 +149,21 @@ export class StatisticsPlotComponent {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  private configureMap(option: EChartsOption): EChartsOption {
+    if (this.plot().type !== "map" || !option.series) return option;
+    const series = Array.isArray(option.series) ? option.series : [option.series];
+    return {
+      ...option,
+      series: series.map((item) => {
+        if (item.type !== "map") return item;
+        const mapSeries = item as MapSeriesOption;
+        return {
+          ...mapSeries,
+          label: { ...mapSeries.label, show: this.showRegionNumbers() },
+        };
+      }),
+    };
   }
 }

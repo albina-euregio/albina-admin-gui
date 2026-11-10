@@ -47,7 +47,7 @@ export const PLOT_STYLES: Readonly<Record<PlotStyleId, PlotStyle>> = {
     fontFamily,
     fontSize: 13,
     lineWidth: 2,
-    showTitle: true,
+    showTitle: false,
     legend: "bottom",
     background: "#ffffff",
     interactive: false,

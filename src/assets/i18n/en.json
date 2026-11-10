@@ -1664,6 +1664,8 @@
       "virtualTrainings": "Virtual trainings (dates)",
       "dangerRatingReference": "Danger rating reference (%)",
       "style": "Style",
+      "exportTitle": "Export title",
+      "showRegionNumbers": "Show numbers in regions",
       "copyPng": "Copy PNG",
       "copied": "Copied",
       "noData": "No data available for the selected period.",

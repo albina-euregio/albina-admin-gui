@@ -16,7 +16,7 @@ export async function exportPlot(
   size: { width: number; height: number },
   format: ExportFormat,
 ): Promise<Blob> {
-  const svg = renderSvg(option, style, size);
+  const svg = renderSvg(style.showTitle ? option : { ...option, title: undefined }, style, size);
   if (format === "svg") {
     return new Blob([svg], { type: "image/svg+xml" });
   }
