@@ -24,146 +24,6 @@
         }
       </div>
     </fieldset>
-
-    <!-- 2. data -->
-    <fieldset class="statistics-step">
-      <legend class="statistics-step-title">{{ "graphics.label.loadData" | translate }}</legend>
-      <div class="statistics-dates">
-        <div>
-          <label class="form-label mb-1" [for]="'statistics-start-' + category()">
-            {{ "graphics.label.startDate" | translate }}
-          </label>
-          <input
-            class="form-control"
-            type="date"
-            [id]="'statistics-start-' + category()"
-            [disabled]="loading()"
-            [ngModel]="startDate()"
-            (ngModelChange)="onDateChanged('start', $event)"
-          />
-        </div>
-        <div>
-          <label class="form-label mb-1" [for]="'statistics-end-' + category()">
-            {{ "graphics.label.endDate" | translate }}
-          </label>
-          <input
-            class="form-control"
-            type="date"
-            [id]="'statistics-end-' + category()"
-            [disabled]="loading()"
-            [ngModel]="endDate()"
-            (ngModelChange)="onDateChanged('end', $event)"
-          />
-        </div>
-      </div>
-      <div class="statistics-actions">
-        <button
-          class="btn"
-          type="button"
-          [disabled]="loading()"
-          [class.btn-primary]="datesChanged()"
-          [class.btn-outline-primary]="!datesChanged()"
-          (click)="loadData()"
-        >
-          {{ "graphics.label.loadData" | translate }}
-        </button>
-        @for (range of quickRanges(); track range.id) {
-          <button
-            class="btn"
-            type="button"
-            [disabled]="loading()"
-            [class.btn-primary]="activeQuickRange() === range.id"
-            [class.btn-outline-secondary]="activeQuickRange() !== range.id"
-            (click)="applyQuickRange(range)"
-          >
-            @if (range.days === "season") {
-              {{ "graphics.label.currentSeason" | translate }}
-            } @else {
-              {{ "graphics.label.lastDays" | translate: { days: range.days } }}
-            }
-          </button>
-        }
-      </div>
-      @if (datesChanged()) {
-        <p class="small text-muted mt-2 mb-0">{{ "graphics.hint.dateChange" | translate }}</p>
-      }
-
-      @if (category() === "season") {
-        <div class="statistics-field">
-          <div class="form-label mb-1">{{ "graphics.label.regions" | translate }}</div>
-          <div class="statistics-actions">
-            <button
-              class="btn btn-sm"
-              type="button"
-              [class.btn-primary]="regionCodes().length === 0"
-              [class.btn-outline-secondary]="regionCodes().length > 0"
-              (click)="toggleRegionCode(null)"
-            >
-              {{ "graphics.label.allRegions" | translate }}
-            </button>
-            @for (regionCode of availableRegionCodes; track regionCode) {
-              <button
-                class="btn btn-sm"
-                type="button"
-                [class.btn-primary]="regionCodes().length > 0 && isRegionSelected(regionCode)"
-                [class.btn-outline-secondary]="regionCodes().length === 0 || !isRegionSelected(regionCode)"
-                (click)="toggleRegionCode(regionCode)"
-              >
-                {{ regionCode }}
-              </button>
-            }
-          </div>
-        </div>
-      }
-
-      @if (showReferenceInput()) {
-        <div class="statistics-field">
-          <label class="form-label mb-1" [for]="'statistics-reference-' + category()">
-            {{ "graphics.label.dangerRatingReference" | translate }}
-          </label>
-          <input
-            class="form-control"
-            type="text"
-            [id]="'statistics-reference-' + category()"
-            [ngModel]="dangerRatingReference()"
-            (ngModelChange)="dangerRatingReference.set($event)"
-          />
-          <div class="form-text">{{ "graphics.hint.dangerRatingReference" | translate }}</div>
-        </div>
-      }
-
-      @if (showTrainingInputs()) {
-        <div class="statistics-field statistics-dates">
-          <div>
-            <label class="form-label mb-1" [for]="'statistics-field-trainings-' + category()">
-              {{ "graphics.label.fieldTrainings" | translate }}
-            </label>
-            <input
-              class="form-control"
-              type="text"
-              placeholder="2026-01-20, 2026-03-05"
-              [id]="'statistics-field-trainings-' + category()"
-              [ngModel]="fieldTrainings()"
-              (ngModelChange)="fieldTrainings.set($event)"
-            />
-          </div>
-          <div>
-            <label class="form-label mb-1" [for]="'statistics-virtual-trainings-' + category()">
-              {{ "graphics.label.virtualTrainings" | translate }}
-            </label>
-            <input
-              class="form-control"
-              type="text"
-              placeholder="2026-01-15, 2026-02-10"
-              [id]="'statistics-virtual-trainings-' + category()"
-              [ngModel]="virtualTrainings()"
-              (ngModelChange)="virtualTrainings.set($event)"
-            />
-          </div>
-          <div class="form-text statistics-span">{{ "graphics.hint.trainings" | translate }}</div>
-        </div>
-      }
-    </fieldset>
   </div>
 
   @if (category() === "daily") {
@@ -206,6 +66,147 @@
       </div>
     </div>
   }
+</div>
+
+<div class="statistics-panel statistics-load-data">
+  <fieldset class="statistics-step">
+    <legend class="statistics-step-title">{{ "graphics.label.loadData" | translate }}</legend>
+    <div class="statistics-dates">
+      <div>
+        <label class="form-label mb-1" [for]="'statistics-start-' + category()">
+          {{ "graphics.label.startDate" | translate }}
+        </label>
+        <input
+          class="form-control"
+          type="date"
+          [id]="'statistics-start-' + category()"
+          [disabled]="loading()"
+          [ngModel]="startDate()"
+          (ngModelChange)="onDateChanged('start', $event)"
+        />
+      </div>
+      <div>
+        <label class="form-label mb-1" [for]="'statistics-end-' + category()">
+          {{ "graphics.label.endDate" | translate }}
+        </label>
+        <input
+          class="form-control"
+          type="date"
+          [id]="'statistics-end-' + category()"
+          [disabled]="loading()"
+          [ngModel]="endDate()"
+          (ngModelChange)="onDateChanged('end', $event)"
+        />
+      </div>
+    </div>
+    <div class="statistics-actions">
+      <button
+        class="btn"
+        type="button"
+        [disabled]="loading()"
+        [class.btn-primary]="datesChanged()"
+        [class.btn-outline-primary]="!datesChanged()"
+        (click)="loadData()"
+      >
+        {{ "graphics.label.loadData" | translate }}
+      </button>
+      @for (range of quickRanges(); track range.id) {
+        <button
+          class="btn"
+          type="button"
+          [disabled]="loading()"
+          [class.btn-primary]="activeQuickRange() === range.id"
+          [class.btn-outline-secondary]="activeQuickRange() !== range.id"
+          (click)="applyQuickRange(range)"
+        >
+          @if (range.days === "season") {
+            {{ "graphics.label.currentSeason" | translate }}
+          } @else {
+            {{ "graphics.label.lastDays" | translate: { days: range.days } }}
+          }
+        </button>
+      }
+    </div>
+    @if (datesChanged()) {
+      <p class="small text-muted mt-2 mb-0">{{ "graphics.hint.dateChange" | translate }}</p>
+    }
+
+    @if (category() === "season") {
+      <div class="statistics-field">
+        <div class="form-label mb-1">{{ "graphics.label.regions" | translate }}</div>
+        <div class="statistics-actions">
+          <button
+            class="btn btn-sm"
+            type="button"
+            [class.btn-primary]="regionCodes().length === 0"
+            [class.btn-outline-secondary]="regionCodes().length > 0"
+            (click)="toggleRegionCode(null)"
+          >
+            {{ "graphics.label.allRegions" | translate }}
+          </button>
+          @for (regionCode of availableRegionCodes; track regionCode) {
+            <button
+              class="btn btn-sm"
+              type="button"
+              [class.btn-primary]="regionCodes().length > 0 && isRegionSelected(regionCode)"
+              [class.btn-outline-secondary]="regionCodes().length === 0 || !isRegionSelected(regionCode)"
+              (click)="toggleRegionCode(regionCode)"
+            >
+              {{ regionCode }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (showReferenceInput()) {
+      <div class="statistics-field">
+        <label class="form-label mb-1" [for]="'statistics-reference-' + category()">
+          {{ "graphics.label.dangerRatingReference" | translate }}
+        </label>
+        <input
+          class="form-control"
+          type="text"
+          [id]="'statistics-reference-' + category()"
+          [ngModel]="dangerRatingReference()"
+          (ngModelChange)="dangerRatingReference.set($event)"
+        />
+        <div class="form-text">{{ "graphics.hint.dangerRatingReference" | translate }}</div>
+      </div>
+    }
+
+    @if (showTrainingInputs()) {
+      <div class="statistics-field statistics-dates">
+        <div>
+          <label class="form-label mb-1" [for]="'statistics-field-trainings-' + category()">
+            {{ "graphics.label.fieldTrainings" | translate }}
+          </label>
+          <input
+            class="form-control"
+            type="text"
+            placeholder="2026-01-20, 2026-03-05"
+            [id]="'statistics-field-trainings-' + category()"
+            [ngModel]="fieldTrainings()"
+            (ngModelChange)="fieldTrainings.set($event)"
+          />
+        </div>
+        <div>
+          <label class="form-label mb-1" [for]="'statistics-virtual-trainings-' + category()">
+            {{ "graphics.label.virtualTrainings" | translate }}
+          </label>
+          <input
+            class="form-control"
+            type="text"
+            placeholder="2026-01-15, 2026-02-10"
+            [id]="'statistics-virtual-trainings-' + category()"
+            [ngModel]="virtualTrainings()"
+            (ngModelChange)="virtualTrainings.set($event)"
+          />
+        </div>
+        <div class="form-text statistics-span">{{ "graphics.hint.trainings" | translate }}</div>
+      </div>
+    }
+  </fieldset>
 </div>
 
 @if (errorMessage(); as error) {
