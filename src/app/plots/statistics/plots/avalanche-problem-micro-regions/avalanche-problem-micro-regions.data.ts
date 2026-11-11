@@ -37,6 +37,7 @@ export function computeAvalancheProblemMicroRegions(
           ),
       ),
     ],
+    { includeRegionsWithoutKeys: true },
   );
   return {
     timestamps,

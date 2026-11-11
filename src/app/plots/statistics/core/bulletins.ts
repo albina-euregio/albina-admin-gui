@@ -32,31 +32,52 @@ export function bulletinsForMicroRegion(bulletins: readonly Bulletin[], microReg
 }
 
 /**
- * Per day, the share (in %) of micro-region-days per key. `keys(bulletin)` returns the keys a bulletin
- * contributes to; each key is weighted with the number of matching micro-regions of that bulletin.
+ * Per day, the share (in %) of covered micro-regions per key. A micro-region is counted once per key
+ * even if multiple bulletins cover it that day. When keys overlap, their shares may sum to more than
+ * 100%. Set `includeRegionsWithoutKeys` for multi-label plots whose denominator includes regions with
+ * bulletins but no matching key.
  */
 export function microRegionSharePerDay<K extends string | number>(
   bulletins: readonly Bulletin[],
   regionCodes: readonly string[],
   allKeys: readonly K[],
   keys: (bulletin: Bulletin) => readonly K[],
+  options: { includeRegionsWithoutKeys?: boolean } = {},
 ): { timestamps: number[]; shares: Record<K, number[]> } {
-  const perDay = new Map<number, Map<K, number>>();
+  const keySet = new Set(allKeys);
+  const perDay = new Map<number, { regions: Set<string>; regionsByKey: Map<K, Set<string>> }>();
   for (const bulletin of bulletins) {
     const day = bulletinDay(bulletin);
-    const weight = matchingMicroRegionCount(bulletin, regionCodes);
-    const bulletinKeys = keys(bulletin);
-    if (day === null || weight === 0 || bulletinKeys.length === 0) continue;
-    const counts = perDay.get(day) ?? new Map<K, number>();
-    for (const key of bulletinKeys) counts.set(key, (counts.get(key) ?? 0) + weight);
-    perDay.set(day, counts);
+    if (day === null) continue;
+    const regions = new Set(
+      (bulletin.regions ?? [])
+        .map((region) => region.regionID)
+        .filter((regionId) => matchesRegion(regionId, regionCodes)),
+    );
+    if (regions.size === 0) continue;
+
+    const bulletinKeys = new Set(keys(bulletin).filter((key) => keySet.has(key)));
+    if (bulletinKeys.size === 0 && !options.includeRegionsWithoutKeys) continue;
+
+    const dayData = perDay.get(day) ?? { regions: new Set<string>(), regionsByKey: new Map<K, Set<string>>() };
+    for (const region of regions) dayData.regions.add(region);
+    for (const key of bulletinKeys) {
+      const keyRegions = dayData.regionsByKey.get(key) ?? new Set<string>();
+      for (const region of regions) keyRegions.add(region);
+      dayData.regionsByKey.set(key, keyRegions);
+    }
+    perDay.set(day, dayData);
   }
   const timestamps = [...perDay.keys()].sort((a, b) => a - b);
   const shares = Object.fromEntries(allKeys.map((key) => [key, [] as number[]])) as Record<K, number[]>;
   for (const day of timestamps) {
-    const counts = perDay.get(day)!;
-    const sum = [...counts.values()].reduce((a, b) => a + b, 0);
-    for (const key of allKeys) shares[key].push(sum > 0 ? ((counts.get(key) ?? 0) / sum) * 100 : 0);
+    const dayData = perDay.get(day)!;
+    const denominator = options.includeRegionsWithoutKeys
+      ? dayData.regions.size
+      : new Set([...dayData.regionsByKey.values()].flatMap((regions) => [...regions])).size;
+    for (const key of allKeys) {
+      shares[key].push(denominator ? ((dayData.regionsByKey.get(key)?.size ?? 0) / denominator) * 100 : 0);
+    }
   }
   return { timestamps, shares };
 }

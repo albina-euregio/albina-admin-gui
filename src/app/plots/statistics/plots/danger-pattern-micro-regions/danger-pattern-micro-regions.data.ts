@@ -25,5 +25,7 @@ export function computeDangerPatternMicroRegions(
   data: StatisticsData,
   query: StatisticsQuery,
 ): DangerPatternMicroRegionsData {
-  return microRegionSharePerDay(data.bulletins, query.regionCodes, DANGER_PATTERNS, dangerPatterns);
+  return microRegionSharePerDay(data.bulletins, query.regionCodes, DANGER_PATTERNS, dangerPatterns, {
+    includeRegionsWithoutKeys: true,
+  });
 }
