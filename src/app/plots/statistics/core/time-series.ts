@@ -82,10 +82,10 @@ export function toIsoDate(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** The last `days` days up to today. */
+/** The last `days` calendar days up to and including today. */
 export function lastDays(days: number, today = new Date()): { start: string; end: string } {
   const start = new Date(today);
-  start.setDate(start.getDate() - days);
+  start.setDate(start.getDate() - days + 1);
   return { start: toIsoDate(start), end: toIsoDate(today) };
 }
 

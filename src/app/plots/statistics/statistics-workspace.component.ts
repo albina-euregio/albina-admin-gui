@@ -297,6 +297,7 @@ export class StatisticsWorkspaceComponent {
     this.loading.set(true);
     this.errorMessage.set(null);
     this.progress.set([]);
+    this.data.set(null);
     try {
       const data = await this.dataService.load(this.requiredData(), this.baseQuery(range), (snapshot) => {
         if (requestId === this.requestId) this.progress.set(snapshot);
