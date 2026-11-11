@@ -13,6 +13,7 @@
               [checked]="selectedIds().includes(plot.id)"
               (change)="togglePlot(plot.id, $any($event.target).checked)"
             />
+            <app-help-icon [help]="'plots.plots.' + plot.id + '.description'" />
             <label
               class="form-check-label"
               [for]="'statistics-plot-' + category() + '-' + plot.id"

@@ -21,6 +21,7 @@ import { map, startWith } from "rxjs/operators";
 
 import { RegionMapService } from "../../map/region-map.service";
 import type { StationPoint } from "../../map/station-layer";
+import { HelpIconComponent } from "../../shared/help-icon.component";
 import { GraphicsService } from "../graphics.service";
 import { StationMapService } from "../station-map.service";
 import { loadStatisticsIcons } from "./core/icons";
@@ -84,7 +85,7 @@ interface PlotCard {
  */
 @Component({
   selector: "app-statistics-workspace",
-  imports: [FormsModule, TranslatePipe, StatisticsPlotComponent],
+  imports: [FormsModule, TranslatePipe, StatisticsPlotComponent, HelpIconComponent],
   providers: [
     AlbinaObservationsService,
     BlogService,
