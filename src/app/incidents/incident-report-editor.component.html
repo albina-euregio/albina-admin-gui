@@ -151,6 +151,42 @@
               </span>
             }
           </button>
+
+          <!-- Fill line, polygon and point from an avalanche georeferenced in avyref -->
+          @if (avyrefAvalanches().length && !displayOnly && !disabled()) {
+            @if (avyrefAvalanches().length === 1) {
+              <button
+                type="button"
+                class="btn btn-sm btn-light d-flex align-items-center gap-2 w-100"
+                (click)="fillFromAvyref(avyrefAvalanches()[0])"
+                title="{{ 'incidentReportUI.fillFromAvyrefTitle' | translate }}"
+                style="font-size: 12px; padding: 4px 6px"
+              >
+                <i class="icon-avyref"></i> {{ "incidentReportUI.fillFromAvyref" | translate }}
+              </button>
+            } @else {
+              <div class="btn-group w-100" dropdown container="body" placement="bottom right">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-light dropdown-toggle d-flex align-items-center gap-2 w-100"
+                  dropdownToggle
+                  title="{{ 'incidentReportUI.fillFromAvyrefTitle' | translate }}"
+                  style="font-size: 12px; padding: 4px 6px"
+                >
+                  <i class="icon-avyref"></i> {{ "incidentReportUI.fillFromAvyref" | translate }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" *dropdownMenu role="menu">
+                  @for (avalanche of avyrefAvalanches(); track $index) {
+                    <li role="menuitem">
+                      <button type="button" class="dropdown-item" (click)="fillFromAvyref(avalanche)">
+                        {{ avyrefAvalancheLabel(avalanche) }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          }
         </div>
       </div>
       <div class="form-text text-muted mt-2">

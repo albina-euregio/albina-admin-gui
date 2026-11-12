@@ -2,6 +2,7 @@ import { DatePipe } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -16,6 +17,7 @@ import { AvalancheSize } from "app/enums/enums";
 import { Bulletin, DangerRating } from "app/models/CAAMLv6";
 import { AlbinaLanguage } from "app/models/text.model";
 import { AccordionModule } from "ngx-bootstrap/accordion";
+import { BsDropdownModule } from "ngx-bootstrap/dropdown";
 import { BsModalRef, BsModalService } from "ngx-bootstrap/modal";
 import { firstValueFrom } from "rxjs";
 
@@ -28,6 +30,7 @@ import { DangerRatingComponent } from "../shared/danger-rating.component";
 import { parseLeitstelleTirol } from "../shared/leitstelle-tirol";
 import { DisplayMode, isEditableDisplayMode, ZodSchemaFormComponent } from "../shared/zod-schema-form.component";
 import { isVisibleFieldsValid } from "../shared/zod-util";
+import { AvyrefAvalanche, avyrefAvalanches, avyrefToGeodata, getAvyref } from "./avyref";
 import { IncidentReportGeocodeService } from "./incident-report-geocode.service";
 import { IncidentReportMapService } from "./incident-report-map.service";
 import * as IncidentModels from "./incident-report.model";
@@ -66,6 +69,7 @@ export type IncidentReportTab =
     TranslatePipe,
     ZodSchemaFormComponent,
     AccordionModule,
+    BsDropdownModule,
     AvalancheProblemIconsComponent,
     AspectsComponent,
     DangerRatingComponent,
@@ -134,6 +138,9 @@ export class IncidentReportEditorComponent implements OnInit {
   );
   /** The open danger rating selection dialog and the resolver of its pending {@link selectDangerRating} promise. */
   private dangerRatingModal?: { modalRef: BsModalRef; resolve: (rating: DangerRating | undefined) => void };
+
+  /** Avalanches georeferenced in avyref on the report's attachments, to fill the geodata from. */
+  readonly avyrefAvalanches = computed(() => avyrefAvalanches(this.incidentReport().attachments));
 
   /** Report id the geocoder's last point was last seeded for (see constructor). */
   private geocodeSeededForId: string | null = null;
@@ -225,6 +232,45 @@ export class IncidentReportEditorComponent implements OnInit {
       this.mapService.drawOnMap();
       this.geocodeService.reverseGeocodeIfChanged(patch.latitude, patch.longitude);
     }
+  }
+
+  /** The label of an avalanche in the "Fill from avyref" menu: file name, type and name. */
+  avyrefAvalancheLabel(avalanche: AvyrefAvalanche): string {
+    const type = this.translateService.instant(`incidentReportUI.avyrefType.${avalanche.type}`);
+    return [avalanche.attachment.fileName, type, avalanche.name].filter(Boolean).join(" · ");
+  }
+
+  /**
+   * Fills the line with the crown and the polygon with the whole avalanche from avyref, asking before
+   * it overwrites either. The point is set to the middle of the crown only if the report has none.
+   */
+  fillFromAvyref(avalanche: AvyrefAvalanche) {
+    const fc = getAvyref(avalanche.attachment);
+    const geodata = fc ? avyrefToGeodata(fc, avalanche.avalancheId) : {};
+    const report = this.incidentReport();
+    const point = geodata.midpoint;
+    if (!geodata.line && !geodata.polygon && !point) {
+      alert(this.translateService.instant("incidentReportUI.fillFromAvyrefNothing"));
+      return;
+    }
+    const overwrites = (text: string | null | undefined, value: string | undefined) =>
+      !!value && !!text?.trim() && text.trim() !== value;
+    if (
+      (overwrites(report.lineCoordinatesText, geodata.line) ||
+        overwrites(report.polygonCoordinatesText, geodata.polygon)) &&
+      !confirm(this.translateService.instant("incidentReportUI.fillFromAvyrefOverwrite"))
+    ) {
+      return;
+    }
+    this.incidentReport.set({
+      ...report,
+      ...(geodata.line ? { lineCoordinatesText: geodata.line } : {}),
+      ...(geodata.polygon ? { polygonCoordinatesText: geodata.polygon } : {}),
+      ...(point ? { latitude: point.lat, longitude: point.lng } : {}),
+    });
+    // Country, region, municipality and avalanche region follow the point, as after a map click.
+    if (point) this.geocodeService.reverseGeocode(point.lat, point.lng);
+    this.mapService.drawOnMap(true);
   }
 
   get involvementsFatalitiesBurials() {

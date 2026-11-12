@@ -80,3 +80,106 @@ export function avyrefEmbedUrl(avyrefUrl: string | undefined): URL | undefined {
     return undefined;
   }
 }
+
+export type AvyrefAvalancheType = "PRIMARY" | "SECONDARY" | "TERTIARY";
+
+/** One avalanche in the avyref result of an attachment. */
+export interface AvyrefAvalanche {
+  attachment: IncidentAttachment;
+  avalancheId: string;
+  type: AvyrefAvalancheType;
+  /** The name of the avyref result, which covers all its avalanches. */
+  name?: string;
+}
+
+/** Every avalanche in the avyref results of the attachments, in attachment order. */
+export function avyrefAvalanches(attachments: IncidentAttachment[] | null | undefined): AvyrefAvalanche[] {
+  return (attachments ?? []).flatMap((attachment) => {
+    const fc = getAvyref(attachment);
+    return (fc?.avyref.avalanches ?? []).map(({ avalancheId, type }) => ({
+      attachment,
+      avalancheId,
+      type,
+      name: fc?.avyref.name || undefined,
+    }));
+  });
+}
+
+/** What avyref gives the report's geodata, in the admin GUI's formats. */
+export interface AvyrefGeodata {
+  /** The crown, as `"lat, lng"` lines. */
+  line?: string;
+  /** The outer ring of the whole avalanche, as `"lat, lng"` lines without the closing vertex. */
+  polygon?: string;
+  /** The point halfway along the crown. */
+  midpoint?: { lat: number; lng: number };
+}
+
+type Position = [lng: number, lat: number, ...rest: number[]];
+
+/** The geodata of one avalanche of an avyref result. Fields avyref has nothing for are left out. */
+export function avyrefToGeodata(fc: AvyrefCollection, avalancheId: string): AvyrefGeodata {
+  const features = fc.features.filter(
+    (f) => f.properties?.layer === "avalanche" && f.properties.avalancheId === avalancheId,
+  );
+  const geodata: AvyrefGeodata = {};
+
+  const crown = features.find((f) => f.properties.type === "crown" && f.geometry?.type === "LineString");
+  const line = positions(crown?.geometry?.coordinates);
+  if (line.length >= 2) {
+    geodata.line = toCoordinatesText(line);
+    const [lng, lat] = alongLine(line, 0.5);
+    geodata.midpoint = { lat: round(lat), lng: round(lng) };
+  }
+
+  const area = features.find((f) => f.properties.type === "avalanche" && f.geometry?.type === "Polygon");
+  const ring = positions((area?.geometry?.coordinates as unknown[] | undefined)?.[0]);
+  if (ring.length >= 2 && samePosition(ring[0], ring[ring.length - 1])) ring.pop();
+  if (ring.length >= 3) geodata.polygon = toCoordinatesText(ring);
+
+  return geodata;
+}
+
+function positions(value: unknown): Position[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((p): p is Position => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+}
+
+const round = (value: number) => Number(value.toFixed(6));
+
+/** The text format of the report's coordinate fields, as written by a map click. */
+function toCoordinatesText(points: Position[]): string {
+  return points.map(([lng, lat]) => `${lat.toFixed(6)}, ${lng.toFixed(6)}`).join("\n");
+}
+
+function samePosition(a: Position, b: Position): boolean {
+  return a[0] === b[0] && a[1] === b[1];
+}
+
+/** Great-circle distance in metres. */
+function haversine([lng1, lat1]: Position, [lng2, lat2]: Position): number {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/**
+ * The point at `fraction` of the line's length, interpolated on the segment it falls on. Segments are
+ * short enough for linear interpolation of lat/lng.
+ */
+function alongLine(line: Position[], fraction: number): Position {
+  const lengths = line.slice(1).map((p, i) => haversine(line[i], p));
+  let remaining = fraction * lengths.reduce((sum, l) => sum + l, 0);
+  for (let i = 0; i < lengths.length; i++) {
+    if (remaining <= lengths[i] && lengths[i] > 0) {
+      const t = remaining / lengths[i];
+      const [lng1, lat1] = line[i];
+      const [lng2, lat2] = line[i + 1];
+      return [lng1 + t * (lng2 - lng1), lat1 + t * (lat2 - lat1)];
+    }
+    remaining -= lengths[i];
+  }
+  return line[line.length - 1];
+}

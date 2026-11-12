@@ -110,7 +110,16 @@
     "avyrefNoResponse": "avyref does not respond. Is this site allowed to embed it?",
     "avyrefLoadFailed": "The photo could not be opened in avyref: {{error}}",
     "avyrefNothingToSave": "Nothing to save yet: outline the avalanche first.",
-    "avyrefDiscard": "Discard the changes made in avyref?"
+    "avyrefDiscard": "Discard the changes made in avyref?",
+    "avyrefType": {
+      "PRIMARY": "Primary",
+      "SECONDARY": "Secondary",
+      "TERTIARY": "Tertiary"
+    },
+    "fillFromAvyref": "Avyref",
+    "fillFromAvyrefTitle": "Fill the line with the crown and the polygon with the avalanche georeferenced in avyref, and the point if it is still empty",
+    "fillFromAvyrefOverwrite": "Replace the existing line or polygon with the one from avyref?",
+    "fillFromAvyrefNothing": "This avalanche has no crown or area in avyref yet."
   },
   "incidentReport": {
     "incidentReport": "Incident Report",

@@ -1,6 +1,15 @@
 import { test, expect } from "@playwright/test";
 
-import { AvyrefCollection, avyrefEmbedUrl, getAvyref, isAvyrefPhoto, withAvyref } from "../src/app/incidents/avyref";
+import {
+  AvyrefCollection,
+  avyrefAvalanches,
+  avyrefEmbedUrl,
+  AvyrefFeature,
+  avyrefToGeodata,
+  getAvyref,
+  isAvyrefPhoto,
+  withAvyref,
+} from "../src/app/incidents/avyref";
 import { IncidentAttachment } from "../src/app/incidents/incident-report.model";
 
 const geojson: AvyrefCollection = {
@@ -42,4 +51,148 @@ test("builds the embed URL", () => {
   expect(avyrefEmbedUrl("https://avyref.example.org/")?.href).toBe("https://avyref.example.org/?embed=");
   expect(avyrefEmbedUrl("")).toBeUndefined();
   expect(avyrefEmbedUrl("not a url")).toBeUndefined();
+});
+
+const crown = (avalancheId: string, coordinates: number[][]): AvyrefFeature => ({
+  type: "Feature",
+  geometry: { type: "LineString", coordinates },
+  properties: { layer: "avalanche", type: "crown", avalancheId },
+});
+
+const area = (avalancheId: string, ring: number[][]): AvyrefFeature => ({
+  type: "Feature",
+  geometry: { type: "Polygon", coordinates: [ring] },
+  properties: { layer: "avalanche", type: "avalanche", avalancheId },
+});
+
+const collection = (features: AvyrefFeature[], avalancheIds = ["a1"]): AvyrefCollection => ({
+  type: "FeatureCollection",
+  features,
+  avyref: { schemaVersion: 2, avalanches: avalancheIds.map((avalancheId) => ({ avalancheId, type: "PRIMARY" })) },
+});
+
+test("writes the crown as the line and puts the point in its middle", () => {
+  const fc = collection([
+    crown("a1", [
+      [11.0, 47.0, 2000],
+      [11.002, 47.002, 2010],
+    ]),
+  ]);
+  expect(avyrefToGeodata(fc, "a1")).toEqual({
+    line: "47.000000, 11.000000\n47.002000, 11.002000",
+    midpoint: { lat: 47.001, lng: 11.001 },
+  });
+});
+
+test("puts the point halfway along an unevenly spaced crown, not at the vertex average", () => {
+  // Three vertices close together at the start, then one far away: the vertex average lies near
+  // the start, the middle by length halfway to the far end.
+  const fc = collection([
+    crown("a1", [
+      [11.0, 47.0],
+      [11.0001, 47.0],
+      [11.0002, 47.0],
+      [11.01, 47.0],
+    ]),
+  ]);
+  const { midpoint } = avyrefToGeodata(fc, "a1");
+  expect(midpoint?.lat).toBe(47);
+  expect(midpoint?.lng).toBeCloseTo(11.005, 5);
+});
+
+test("writes the whole avalanche as the polygon without the closing vertex", () => {
+  const ring = [
+    [11.0, 47.0],
+    [11.01, 47.0],
+    [11.01, 47.01],
+    [11.0, 47.0],
+  ];
+  const fc = collection([area("a1", ring)]);
+  expect(avyrefToGeodata(fc, "a1")).toEqual({
+    polygon: "47.000000, 11.000000\n47.000000, 11.010000\n47.010000, 11.010000",
+  });
+});
+
+test("leaves out what avyref has nothing for", () => {
+  expect(avyrefToGeodata(collection([]), "a1")).toEqual({});
+  const ring = [
+    [11.0, 47.0],
+    [11.01, 47.0],
+    [11.01, 47.01],
+    [11.0, 47.0],
+  ];
+  expect(Object.keys(avyrefToGeodata(collection([area("a1", ring)]), "a1"))).toEqual(["polygon"]);
+  expect(
+    Object.keys(
+      avyrefToGeodata(
+        collection([
+          crown("a1", [
+            [11, 47],
+            [11.1, 47],
+          ]),
+        ]),
+        "a1",
+      ),
+    ),
+  ).toEqual(["line", "midpoint"]);
+});
+
+test("takes only the features of the chosen avalanche from the avalanche layer", () => {
+  const otherPart: AvyrefFeature = {
+    ...crown("a1", [
+      [12, 48],
+      [12.1, 48],
+    ]),
+    properties: { layer: "avalanche", type: "stauchwall", avalancheId: "a1" },
+  };
+  const incident: AvyrefFeature = {
+    ...crown("a1", [
+      [13, 46],
+      [13.1, 46],
+    ]),
+    properties: { layer: "incident", type: "crown", avalancheId: "a1" },
+  };
+  const fc = collection(
+    [
+      crown("a2", [
+        [10, 47],
+        [10.1, 47],
+      ]),
+      otherPart,
+      incident,
+      crown("a1", [
+        [11, 47],
+        [11.1, 47],
+      ]),
+    ],
+    ["a1", "a2"],
+  );
+  expect(avyrefToGeodata(fc, "a1").line).toBe("47.000000, 11.000000\n47.000000, 11.100000");
+  expect(avyrefToGeodata(fc, "a2").line).toBe("47.000000, 10.000000\n47.000000, 10.100000");
+});
+
+test("lists every avalanche of every georeferenced attachment", () => {
+  const first = withAvyref(
+    { ...photo, fileName: "one.jpg" },
+    {
+      ...collection([], ["a1", "a2"]),
+      avyref: {
+        schemaVersion: 2,
+        name: "Gully",
+        avalanches: [
+          { avalancheId: "a1", type: "PRIMARY" },
+          { avalancheId: "a2", type: "SECONDARY" },
+        ],
+      },
+    },
+  );
+  const second = withAvyref({ ...photo, id: "other", fileName: "two.jpg" }, collection([], ["b1"]));
+  const plain = { ...photo, id: "plain" } as IncidentAttachment;
+  const avalanches = avyrefAvalanches([first, plain, second]);
+  expect(avalanches.map((a) => [a.attachment.fileName, a.avalancheId, a.type, a.name])).toEqual([
+    ["one.jpg", "a1", "PRIMARY", "Gully"],
+    ["one.jpg", "a2", "SECONDARY", "Gully"],
+    ["two.jpg", "b1", "PRIMARY", undefined],
+  ]);
+  expect(avyrefAvalanches(undefined)).toEqual([]);
 });
