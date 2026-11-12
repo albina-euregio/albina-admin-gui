@@ -100,7 +100,17 @@
     "deleteIncidentError": "The incident could not be deleted.",
     "publishIncidentError": "The incident could not be published.",
     "unpublishIncidentError": "The incident could not be unpublished.",
-    "removeAttachmentError": "The attachment could not be removed."
+    "removeAttachmentError": "The attachment could not be removed.",
+    "openAvyref": "Open avyref",
+    "openAvyrefTitle": "Georeference the avalanche from this photo in avyref",
+    "avyrefGeoreferenced": "Georeferenced",
+    "avyrefSave": "Save to report",
+    "avyrefCancel": "Cancel",
+    "avyrefLoading": "Loading avyref…",
+    "avyrefNoResponse": "avyref does not respond. Is this site allowed to embed it?",
+    "avyrefLoadFailed": "The photo could not be opened in avyref: {{error}}",
+    "avyrefNothingToSave": "Nothing to save yet: outline the avalanche first.",
+    "avyrefDiscard": "Discard the changes made in avyref?"
   },
   "incidentReport": {
     "incidentReport": "Incident Report",

@@ -19,6 +19,7 @@ import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { AuthenticationService } from "app/providers/authentication-service/authentication.service";
 import { AccordionModule } from "ngx-bootstrap/accordion";
 import { BsDropdownModule } from "ngx-bootstrap/dropdown";
+import { BsModalService } from "ngx-bootstrap/modal";
 import {
   catchError,
   concatMap,
@@ -32,8 +33,11 @@ import {
 } from "rxjs";
 import { z } from "zod/v4";
 
+import { environment } from "../../environments/environment";
 import { ToggleBtnGroup } from "../shared/toggle-btn-group";
 import { DisplayMode, isEditableDisplayMode, ZodSchemaFormComponent } from "../shared/zod-schema-form.component";
+import { AvyrefCollection, getAvyref, isAvyrefPhoto, withAvyref } from "./avyref";
+import { AvyrefDialogComponent } from "./avyref-dialog.component";
 import { IncidentReportEditorComponent } from "./incident-report-editor.component";
 import * as IncidentModels from "./incident-report.model";
 import { IncidentReport } from "./incident-report.model";
@@ -66,6 +70,7 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
+  private modalService = inject(BsModalService);
 
   // used to prevent redundant saves
   private lastSavedData: string | null = null;
@@ -79,6 +84,9 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
   readonly JSON = JSON;
   readonly Object = Object;
   readonly prettifyError = z.prettifyError;
+  readonly avyrefEnabled = !!environment.avyrefUrl;
+  readonly isAvyrefPhoto = isAvyrefPhoto;
+  readonly getAvyref = getAvyref;
 
   readonly disabled = input<boolean>(false);
   readonly labelI18n = "incidentReport.#";
@@ -541,6 +549,9 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
   /** The server's explanation after it refused an attachment upload; cleared on retry. */
   uploadForbiddenReason: string | null = null;
 
+  /** The id each staged file got from its upload, for results saved after it replaced the entry. */
+  private readonly uploadedIds = new WeakMap<File, IncidentModels.IncidentAttachment["id"]>();
+
   /**
    * Uploads all staged attachments, provided the report has already been saved.
    * Each uploaded attachment replaces its staged entry, keeping the metadata the
@@ -572,6 +583,7 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
           await firstValueFrom(this.incidentService.deleteIncidentAttachment(id, uploaded));
           continue;
         }
+        this.uploadedIds.set(file, uploaded.id);
         const previewUrl = this.stagedPreviewUrls.get(file);
         if (previewUrl) {
           this.attachments[uploaded.id] = previewUrl;
@@ -637,6 +649,52 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
       ...report,
       attachments: (report.attachments ?? []).filter((a) => a !== attachment),
     }));
+  }
+
+  /** Opens the photo in avyref, continuing from its stored result; saving stores the new one. */
+  async openAvyref(attachment: IncidentModels.IncidentAttachment) {
+    if (!this.avyrefEnabled || !isAvyrefPhoto(attachment)) return;
+    // A staged attachment still holds its file; an uploaded one is read from the preview cache.
+    let photo: Blob | undefined = this.isAttachmentStaged(attachment) ? (attachment.file ?? undefined) : undefined;
+    if (!photo) {
+      const url = await this.getAttachmentPreviewUrl(attachment);
+      if (!url) return;
+      photo = await fetch(url).then((res) => res.blob());
+    }
+    const report = this.incidentReport();
+    const author = this.authenticationService.getCurrentAuthor();
+    const hasPosition = report.latitude != null && report.longitude != null;
+    this.modalService.show(AvyrefDialogComponent, {
+      class: "modal-fullscreen",
+      ignoreBackdropClick: true,
+      keyboard: false,
+      initialState: {
+        photo,
+        fileName: attachment.fileName ?? undefined,
+        geojson: getAvyref(attachment),
+        editor: author?.email
+          ? { name: author.name || author.email, email: author.email, organization: author.organization ?? "" }
+          : undefined,
+        locale: this.translateService.currentLang() === "de" ? "de" : "en",
+        // Only a start for photos without GPS: the incident is where the avalanche is, not the camera.
+        fallbackPosition: hasPosition ? { lat: report.latitude, lng: report.longitude } : undefined,
+        onSave: (geojson: AvyrefCollection) => this.saveAvyref(attachment, geojson),
+      },
+    });
+  }
+
+  /**
+   * Stores the result on the attachment it was opened for. A staged attachment is found by its file,
+   * or by the id its upload got if the upload finished while avyref was open. The upload keeps
+   * `customData`, so the result reaches the server with the next autosave.
+   */
+  private saveAvyref(opened: IncidentModels.IncidentAttachment, geojson: AvyrefCollection) {
+    const id = opened.id ?? (opened.file ? this.uploadedIds.get(opened.file) : undefined);
+    const isOpened = (a: IncidentModels.IncidentAttachment) =>
+      id ? a.id === id : !!opened.file && a.file === opened.file;
+    const report = this.incidentReport();
+    const attachments = (report.attachments ?? []).map((a) => (isOpened(a) ? withAvyref(a, geojson) : a));
+    this.incidentReport.set({ ...report, attachments });
   }
 
   deleteIncident() {

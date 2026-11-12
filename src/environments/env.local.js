@@ -7,6 +7,7 @@ globalThis.ENV = {
   apiBaseUrl: "http://localhost:8080/albina/api/",
   textcatUrl: "https://dev.avalanche.report/textcat-ng/",
   awsomeConfigUrl: "https://models.avalanche.report/dcfg/awsome.json",
+  avyrefUrl: "https://avyref-a2d5d7.gitlab.io/",
   headerBgColor: "#8e2232",
   faviconPath: "assets/img/admin-favicon-local.ico",
   logoPath: "assets/img/admin-logo-local.svg",

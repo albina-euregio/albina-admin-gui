@@ -333,6 +333,24 @@
                   />
                 </div>
 
+                @if (avyrefEnabled && isAvyrefPhoto(attachment)) {
+                  @if (getAvyref(attachment)) {
+                    <span class="badge bg-success-subtle text-success-emphasis d-flex align-items-center gap-1">
+                      <i class="ph ph-map-pin-area"></i> {{ "incidentReportUI.avyrefGeoreferenced" | translate }}
+                    </span>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+                    [class.d-none]="displayOnly"
+                    [disabled]="disabled() || readOnly"
+                    (click)="openAvyref(attachment)"
+                    title="{{ 'incidentReportUI.openAvyrefTitle' | translate }}"
+                  >
+                    <i class="ph ph-mountains"></i> {{ "incidentReportUI.openAvyref" | translate }}
+                  </button>
+                }
+
                 <button
                   class="btn btn-sm btn-outline-danger"
                   [class.d-none]="displayOnly"
