@@ -241,23 +241,30 @@ export class IncidentReportEditorComponent implements OnInit {
   }
 
   /**
-   * Fills the line with the crown and the polygon with the whole avalanche from avyref, asking before
-   * it overwrites either. The point is set to the middle of the crown only if the report has none.
+   * Fills the line with the crown and the polygon with the whole avalanche from avyref, and the start
+   * zone's aspect, elevation and incline, the deposit elevation, the slab and deposit widths, the
+   * avalanche length and size from its terrain metrics, asking before it overwrites any of them. The point is set to the middle of the
+   * crown only if the report has none.
    */
   fillFromAvyref(avalanche: AvyrefAvalanche) {
     const fc = getAvyref(avalanche.attachment);
-    const geodata = fc ? avyrefToGeodata(fc, avalanche.avalancheId) : {};
+    const geodata = fc ? avyrefToGeodata(fc, avalanche.avalancheId) : { fields: {} };
     const report = this.incidentReport();
     const point = geodata.midpoint;
-    if (!geodata.line && !geodata.polygon && !point) {
+    const fields = geodata.fields;
+    if (!geodata.line && !geodata.polygon && !point && !Object.keys(fields).length) {
       alert(this.translateService.instant("incidentReportUI.fillFromAvyrefNothing"));
       return;
     }
     const overwrites = (text: string | null | undefined, value: string | undefined) =>
       !!value && !!text?.trim() && text.trim() !== value;
+    const overwritesField = (Object.keys(fields) as (keyof typeof fields)[]).some(
+      (key) => report[key] != null && report[key] !== fields[key],
+    );
     if (
       (overwrites(report.lineCoordinatesText, geodata.line) ||
-        overwrites(report.polygonCoordinatesText, geodata.polygon)) &&
+        overwrites(report.polygonCoordinatesText, geodata.polygon) ||
+        overwritesField) &&
       !confirm(this.translateService.instant("incidentReportUI.fillFromAvyrefOverwrite"))
     ) {
       return;
@@ -267,6 +274,7 @@ export class IncidentReportEditorComponent implements OnInit {
       ...(geodata.line ? { lineCoordinatesText: geodata.line } : {}),
       ...(geodata.polygon ? { polygonCoordinatesText: geodata.polygon } : {}),
       ...(point ? { latitude: point.lat, longitude: point.lng } : {}),
+      ...fields,
     });
     // Country, region, municipality and avalanche region follow the point, as after a map click.
     if (point) this.geocodeService.reverseGeocode(point.lat, point.lng);

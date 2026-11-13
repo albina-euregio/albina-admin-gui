@@ -1,4 +1,4 @@
-import { Aspect } from "../enums/enums";
+import { Aspect, IncidentAvalancheSize } from "../enums/enums";
 import type { IncidentAttachment, IncidentReport, VictimInformation } from "./incident-report.model";
 
 /**
@@ -135,7 +135,20 @@ export interface AvyrefGeodata {
 
 /** The avalanche fields avyref measures in the terrain. */
 export type AvyrefAvalancheFields = Partial<
-  Pick<IncidentReport, "startZoneAspect" | "startZoneElevation" | "depositElevation" | "slabWidth" | "depositWidth">
+  Pick<
+    IncidentReport,
+    | "startZoneAspect"
+    | "startZoneElevation"
+    | "depositElevation"
+    | "slabWidth"
+    | "depositWidth"
+    | "startZoneAspectAccuracy"
+    | "startZoneElevationAccuracy"
+    | "locationAccuracy"
+    | "startZoneIncline"
+    | "avalancheLength"
+    | "avalancheSize"
+  >
 >;
 
 type Position = [lng: number, lat: number, ...rest: number[]];
@@ -161,6 +174,75 @@ export function avyrefToGeodata(fc: AvyrefCollection, avalancheId: string): Avyr
   if (ring.length >= 3) geodata.polygon = toCoordinatesText(ring);
 
   return geodata;
+}
+
+/**
+ * The avalanche fields from the metric properties of the avalanche's features: the start zone's aspect
+ * and incline from the release area (or the whole avalanche without one), the elevation range and the
+ * size from the whole avalanche, the widths along the contour (orographic width) of the release and
+ * deposit areas, and the length of the main avalanche path.
+ */
+function avalancheFields(features: AvyrefFeature[]): AvyrefAvalancheFields {
+  const part = (type: string, geometry: string) =>
+    features.find((f) => f.properties.type === type && f.geometry?.type === geometry)?.properties;
+  const whole = part("avalanche", "Polygon");
+  const release = part("release", "Polygon");
+  const deposit = part("deposit", "Polygon");
+  const mainPath = part("mainPath", "LineString");
+  const fields: AvyrefAvalancheFields = {};
+  const aspect = toAspect(number(release?.["aspect"]) ?? number(whole?.["aspect"]));
+  if (aspect) fields.startZoneAspect = aspect;
+  const top = number(whole?.["maxAltitude"]) ?? number(release?.["maxAltitude"]);
+  if (top !== undefined) fields.startZoneElevation = Math.round(top);
+  const incline = number(release?.["slopeMean"]) ?? number(whole?.["slopeMean"]);
+  if (incline !== undefined) fields.startZoneIncline = Math.round(incline);
+  const bottom = number(whole?.["minAltitude"]) ?? number(deposit?.["minAltitude"]);
+  if (bottom !== undefined) fields.depositElevation = Math.round(bottom);
+  const slabWidth = positive(release?.["contourWidth"]);
+  if (slabWidth !== undefined) fields.slabWidth = Math.round(slabWidth);
+  const depositWidth = positive(deposit?.["contourWidth"]);
+  if (depositWidth !== undefined) fields.depositWidth = Math.round(depositWidth);
+  const length = positive(mainPath?.["length"]);
+  if (length !== undefined) fields.avalancheLength = Math.round(length);
+  const size = toAvalancheSize(number(whole?.["eawsSize"]));
+  if (size) fields.avalancheSize = size;
+  return fields;
+}
+
+function number(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function positive(value: unknown): number | undefined {
+  const n = number(value);
+  return n !== undefined && n > 0 ? n : undefined;
+}
+
+/** EAWS sizes 1 to 5 in half steps; avyref's estimate is rounded to the nearest one. */
+const SIZES = [
+  IncidentAvalancheSize.small,
+  IncidentAvalancheSize.small_medium,
+  IncidentAvalancheSize.medium,
+  IncidentAvalancheSize.medium_large,
+  IncidentAvalancheSize.large,
+  IncidentAvalancheSize.large_very_large,
+  IncidentAvalancheSize.very_large,
+  IncidentAvalancheSize.very_large_extreme,
+  IncidentAvalancheSize.extreme,
+];
+
+function toAvalancheSize(size: number | undefined): IncidentAvalancheSize | undefined {
+  if (size === undefined) return undefined;
+  const step = Math.round(size * 2) / 2;
+  return SIZES[Math.min(SIZES.length - 1, Math.max(0, (step - 1) * 2))];
+}
+
+const ASPECTS = [Aspect.N, Aspect.NE, Aspect.E, Aspect.SE, Aspect.S, Aspect.SW, Aspect.W, Aspect.NW];
+
+/** The compass sector of an aspect in degrees clockwise from north. */
+function toAspect(degrees: number | undefined): Aspect | undefined {
+  if (degrees === undefined) return undefined;
+  return ASPECTS[((Math.round(degrees / 45) % 8) + 8) % 8];
 }
 
 function positions(value: unknown): Position[] {

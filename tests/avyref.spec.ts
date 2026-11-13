@@ -214,24 +214,49 @@ const measuredArea = (type: string, properties: Record<string, unknown>, avalanc
 
 test("fills aspect, elevation range and widths from the metric properties", () => {
   const fc = collection([
-    measuredArea("avalanche", { aspect: 10, maxAltitude: 2410.6, minAltitude: 1980.2, contourWidth: 140 }),
-    measuredArea("release", { aspect: 46, maxAltitude: 2410.6, minAltitude: 2300, contourWidth: 85.4 }),
+    measuredArea("avalanche", {
+      aspect: 10,
+      maxAltitude: 2410.6,
+      minAltitude: 1980.2,
+      contourWidth: 140,
+      slopeMean: 28,
+      eawsSize: 3.3,
+    }),
+    measuredArea("release", {
+      aspect: 46,
+      maxAltitude: 2410.6,
+      minAltitude: 2300,
+      contourWidth: 85.4,
+      slopeMean: 37.6,
+      eawsSize: 2.8,
+    }),
     measuredArea("deposit", { aspect: 350, maxAltitude: 2050, minAltitude: 1980.2, contourWidth: 60.6 }),
+    {
+      type: "Feature",
+      geometry: { type: "LineString", coordinates: ring },
+      properties: { layer: "avalanche", type: "mainPath", avalancheId: "a1", length: 811.7 },
+    },
   ]);
   expect(avyrefToGeodata(fc, "a1").fields).toEqual({
     startZoneAspect: "NE",
     startZoneElevation: 2411,
     depositElevation: 1980,
+    startZoneIncline: 38,
     slabWidth: 85,
     depositWidth: 61,
+    avalancheLength: 812,
+    avalancheSize: "large_very_large",
   });
 });
 
 test("takes the start zone aspect from the whole avalanche without a release area", () => {
-  const fc = collection([measuredArea("avalanche", { aspect: 337.6, maxAltitude: 2000, minAltitude: 1800 })]);
+  const fc = collection([
+    measuredArea("avalanche", { aspect: 337.6, maxAltitude: 2000, minAltitude: 1800, slopeMean: 31.2 }),
+  ]);
   expect(avyrefToGeodata(fc, "a1").fields).toEqual({
     startZoneAspect: "N",
     startZoneElevation: 2000,
+    startZoneIncline: 31,
     depositElevation: 1800,
   });
 });
@@ -239,7 +264,12 @@ test("takes the start zone aspect from the whole avalanche without a release are
 test("ignores missing or invalid metric values and other avalanches", () => {
   const fc = collection(
     [
-      measuredArea("avalanche", { aspect: "NE", maxAltitude: null, contourWidth: 0 }),
+      measuredArea("avalanche", { aspect: "NE", maxAltitude: null, contourWidth: 0, eawsSize: "3" }),
+      {
+        type: "Feature",
+        geometry: { type: "LineString", coordinates: ring },
+        properties: { layer: "avalanche", type: "mainPath", avalancheId: "a1", length: 0 },
+      },
       measuredArea("release", { contourWidth: Number.NaN }),
       measuredArea("avalanche", { aspect: 180, maxAltitude: 2000 }, "a2"),
       {
@@ -251,6 +281,17 @@ test("ignores missing or invalid metric values and other avalanches", () => {
   );
   expect(avyrefToGeodata(fc, "a1").fields).toEqual({});
   expect(avyrefToGeodata(fc, "a2").fields).toEqual({ startZoneAspect: "S", startZoneElevation: 2000 });
+});
+
+test("rounds the EAWS size estimate to the nearest half size, within 1 to 5", () => {
+  const size = (eawsSize: number) =>
+    avyrefToGeodata(collection([measuredArea("avalanche", { eawsSize })]), "a1").fields.avalancheSize;
+  expect(size(0.4)).toBe("small");
+  expect(size(1.2)).toBe("small");
+  expect(size(1.3)).toBe("small_medium");
+  expect(size(2.1)).toBe("medium");
+  expect(size(4.6)).toBe("very_large_extreme");
+  expect(size(6.2)).toBe("extreme");
 });
 
 test("passes the victims as persons for the incident layer", () => {
