@@ -679,6 +679,11 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
         // Only a start for photos without GPS: the incident is where the avalanche is, not the camera.
         fallbackPosition: hasPosition ? { lat: report.latitude, lng: report.longitude } : undefined,
         onSave: (geojson: AvyrefCollection) => this.saveAvyref(attachment, geojson),
+        incident: true,
+        persons: this.incidentReport().victimInformation?.map((v) => ({
+          personId: v.id,
+          label: v.anonymousVictimIdentifier,
+        })),
       },
     });
   }

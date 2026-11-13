@@ -82,6 +82,8 @@ export class AvyrefDialogComponent implements OnInit, OnDestroy {
   locale?: "de" | "en";
   fallbackPosition?: { lat: number; lng: number };
   onSave!: (geojson: AvyrefCollection) => void;
+  incident?: boolean;
+  persons?: { personId: string; label: string }[];
 
   readonly frame = viewChild<ElementRef<HTMLIFrameElement>>("frame");
   readonly state = signal<"loading" | "ready" | "saving">("loading");
@@ -137,6 +139,8 @@ export class AvyrefDialogComponent implements OnInit, OnDestroy {
           editor: this.editor,
           locale: this.locale,
           fallbackPosition: this.fallbackPosition,
+          incident: this.incident,
+          persons: this.persons,
         });
         break;
       case "avyref:opened":

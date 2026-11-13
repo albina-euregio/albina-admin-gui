@@ -1,4 +1,5 @@
-import type { IncidentAttachment } from "./incident-report.model";
+import { Aspect } from "../enums/enums";
+import type { IncidentAttachment, IncidentReport, VictimInformation } from "./incident-report.model";
 
 /**
  * Integration of avyref, which georeferences an avalanche from a photo (monoplotting). The hosted
@@ -32,6 +33,20 @@ export interface AvyrefFeature {
   };
 }
 
+/** A person avyref's incident layer links burial and catch points to. */
+export interface AvyrefPerson {
+  personId: string;
+  /** Shown instead of the id. */
+  label?: string;
+}
+
+/** The report's victims as avyref persons, so its incident layer refers to their records. */
+export function avyrefPersons(victims: VictimInformation[] | null | undefined): AvyrefPerson[] {
+  return (victims ?? [])
+    .filter((v) => !!v?.id)
+    .map((v) => ({ personId: v.id, label: v.anonymousVictimIdentifier?.trim() || undefined }));
+}
+
 /** Messages from the admin GUI to avyref. */
 export type AvyrefHostMessage =
   | {
@@ -42,6 +57,7 @@ export type AvyrefHostMessage =
       editor?: { name: string; email: string; organization: string };
       locale?: "de" | "en";
       incident?: boolean;
+      persons?: AvyrefPerson[];
       fallbackPosition?: { lat: number; lng: number };
     }
   | { type: "avyref:export" };
@@ -113,7 +129,14 @@ export interface AvyrefGeodata {
   polygon?: string;
   /** The point halfway along the crown. */
   midpoint?: { lat: number; lng: number };
+  /** Avalanche fields from avyref's terrain metrics. */
+  fields: AvyrefAvalancheFields;
 }
+
+/** The avalanche fields avyref measures in the terrain. */
+export type AvyrefAvalancheFields = Partial<
+  Pick<IncidentReport, "startZoneAspect" | "startZoneElevation" | "depositElevation" | "slabWidth" | "depositWidth">
+>;
 
 type Position = [lng: number, lat: number, ...rest: number[]];
 
@@ -122,7 +145,7 @@ export function avyrefToGeodata(fc: AvyrefCollection, avalancheId: string): Avyr
   const features = fc.features.filter(
     (f) => f.properties?.layer === "avalanche" && f.properties.avalancheId === avalancheId,
   );
-  const geodata: AvyrefGeodata = {};
+  const geodata: AvyrefGeodata = { fields: avalancheFields(features) };
 
   const crown = features.find((f) => f.properties.type === "crown" && f.geometry?.type === "LineString");
   const line = positions(crown?.geometry?.coordinates);

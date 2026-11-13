@@ -5,6 +5,7 @@ import {
   avyrefAvalanches,
   avyrefEmbedUrl,
   AvyrefFeature,
+  avyrefPersons,
   avyrefToGeodata,
   getAvyref,
   isAvyrefPhoto,
@@ -81,6 +82,7 @@ test("writes the crown as the line and puts the point in its middle", () => {
   expect(avyrefToGeodata(fc, "a1")).toEqual({
     line: "47.000000, 11.000000\n47.002000, 11.002000",
     midpoint: { lat: 47.001, lng: 11.001 },
+    fields: {},
   });
 });
 
@@ -110,18 +112,19 @@ test("writes the whole avalanche as the polygon without the closing vertex", () 
   const fc = collection([area("a1", ring)]);
   expect(avyrefToGeodata(fc, "a1")).toEqual({
     polygon: "47.000000, 11.000000\n47.000000, 11.010000\n47.010000, 11.010000",
+    fields: {},
   });
 });
 
 test("leaves out what avyref has nothing for", () => {
-  expect(avyrefToGeodata(collection([]), "a1")).toEqual({});
+  expect(avyrefToGeodata(collection([]), "a1")).toEqual({ fields: {} });
   const ring = [
     [11.0, 47.0],
     [11.01, 47.0],
     [11.01, 47.01],
     [11.0, 47.0],
   ];
-  expect(Object.keys(avyrefToGeodata(collection([area("a1", ring)]), "a1"))).toEqual(["polygon"]);
+  expect(Object.keys(avyrefToGeodata(collection([area("a1", ring)]), "a1"))).toEqual(["fields", "polygon"]);
   expect(
     Object.keys(
       avyrefToGeodata(
@@ -134,7 +137,7 @@ test("leaves out what avyref has nothing for", () => {
         "a1",
       ),
     ),
-  ).toEqual(["line", "midpoint"]);
+  ).toEqual(["fields", "line", "midpoint"]);
 });
 
 test("takes only the features of the chosen avalanche from the avalanche layer", () => {
@@ -195,4 +198,72 @@ test("lists every avalanche of every georeferenced attachment", () => {
     ["two.jpg", "b1", "PRIMARY", undefined],
   ]);
   expect(avyrefAvalanches(undefined)).toEqual([]);
+});
+
+const ring = [
+  [11.0, 47.0],
+  [11.01, 47.0],
+  [11.01, 47.01],
+  [11.0, 47.0],
+];
+const measuredArea = (type: string, properties: Record<string, unknown>, avalancheId = "a1"): AvyrefFeature => ({
+  type: "Feature",
+  geometry: { type: "Polygon", coordinates: [ring] },
+  properties: { layer: "avalanche", type, avalancheId, ...properties },
+});
+
+test("fills aspect, elevation range and widths from the metric properties", () => {
+  const fc = collection([
+    measuredArea("avalanche", { aspect: 10, maxAltitude: 2410.6, minAltitude: 1980.2, contourWidth: 140 }),
+    measuredArea("release", { aspect: 46, maxAltitude: 2410.6, minAltitude: 2300, contourWidth: 85.4 }),
+    measuredArea("deposit", { aspect: 350, maxAltitude: 2050, minAltitude: 1980.2, contourWidth: 60.6 }),
+  ]);
+  expect(avyrefToGeodata(fc, "a1").fields).toEqual({
+    startZoneAspect: "NE",
+    startZoneElevation: 2411,
+    depositElevation: 1980,
+    slabWidth: 85,
+    depositWidth: 61,
+  });
+});
+
+test("takes the start zone aspect from the whole avalanche without a release area", () => {
+  const fc = collection([measuredArea("avalanche", { aspect: 337.6, maxAltitude: 2000, minAltitude: 1800 })]);
+  expect(avyrefToGeodata(fc, "a1").fields).toEqual({
+    startZoneAspect: "N",
+    startZoneElevation: 2000,
+    depositElevation: 1800,
+  });
+});
+
+test("ignores missing or invalid metric values and other avalanches", () => {
+  const fc = collection(
+    [
+      measuredArea("avalanche", { aspect: "NE", maxAltitude: null, contourWidth: 0 }),
+      measuredArea("release", { contourWidth: Number.NaN }),
+      measuredArea("avalanche", { aspect: 180, maxAltitude: 2000 }, "a2"),
+      {
+        ...measuredArea("deposit", { contourWidth: 50 }),
+        properties: { layer: "incident", type: "deposit", avalancheId: "a1", contourWidth: 50 },
+      },
+    ],
+    ["a1", "a2"],
+  );
+  expect(avyrefToGeodata(fc, "a1").fields).toEqual({});
+  expect(avyrefToGeodata(fc, "a2").fields).toEqual({ startZoneAspect: "S", startZoneElevation: 2000 });
+});
+
+test("passes the victims as persons for the incident layer", () => {
+  expect(
+    avyrefPersons([
+      { id: "v1", anonymousVictimIdentifier: "Person A" },
+      { id: "v2", anonymousVictimIdentifier: "  " },
+      { id: "v3" },
+    ] as Parameters<typeof avyrefPersons>[0]),
+  ).toEqual([
+    { personId: "v1", label: "Person A" },
+    { personId: "v2", label: undefined },
+    { personId: "v3", label: undefined },
+  ]);
+  expect(avyrefPersons(null)).toEqual([]);
 });
