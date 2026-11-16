@@ -1,17 +1,17 @@
 import { Routes } from "@angular/router";
 
 import { AuthGuard } from "../guards/auth.guard";
-import { GraphicsComponent } from "./graphics.component";
+import { PlotsComponent } from "./plots.component";
 
 export default [
   {
     path: ":tab",
-    component: GraphicsComponent,
+    component: PlotsComponent,
     canActivate: [AuthGuard],
   },
   {
     path: "",
-    component: GraphicsComponent,
+    component: PlotsComponent,
     canActivate: [AuthGuard],
   },
 ] satisfies Routes;

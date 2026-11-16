@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslatePipe } from "@ngx-translate/core";
 import { AuthenticationService } from "app/providers/authentication-service/authentication.service";
@@ -12,11 +12,12 @@ const TABS = ["lineaexport", "awsstats", "yearlystats"] as const;
 type Tab = (typeof TABS)[number];
 
 @Component({
-  selector: "app-graphics",
+  selector: "app-plots",
   imports: [TranslatePipe, TabsModule, LineaExportComponent, StatisticsWorkspaceComponent],
-  templateUrl: "./graphics.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
+  templateUrl: "./plots.component.html",
 })
-export class GraphicsComponent implements OnInit {
+export class PlotsComponent implements OnInit {
   authenticationService = inject(AuthenticationService);
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);

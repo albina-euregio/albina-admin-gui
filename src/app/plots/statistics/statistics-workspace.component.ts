@@ -22,7 +22,7 @@ import { map, startWith } from "rxjs/operators";
 import { RegionMapService } from "../../map/region-map.service";
 import type { StationPoint } from "../../map/station-layer";
 import { HelpIconComponent } from "../../shared/help-icon.component";
-import { GraphicsService } from "../graphics.service";
+import { PlotsService } from "../plots.service";
 import { StationMapService } from "../station-map.service";
 import { loadStatisticsIcons } from "./core/icons";
 import type {
@@ -86,21 +86,14 @@ interface PlotCard {
 @Component({
   selector: "app-statistics-workspace",
   imports: [FormsModule, TranslatePipe, StatisticsPlotComponent, HelpIconComponent],
-  providers: [
-    AlbinaObservationsService,
-    BlogService,
-    GraphicsService,
-    RegionMapService,
-    StationMapService,
-    StatisticsDataService,
-  ],
+  providers: [AlbinaObservationsService, PlotsService, RegionMapService, StationMapService, StatisticsDataService],
   templateUrl: "./statistics-workspace.component.html",
   styleUrl: "./statistics-workspace.component.scss",
 })
 export class StatisticsWorkspaceComponent {
   private readonly authenticationService = inject(AuthenticationService);
   private readonly dataService = inject(StatisticsDataService);
-  private readonly graphicsService = inject(GraphicsService);
+  private readonly graphicsService = inject(PlotsService);
   private readonly regionsService = inject(RegionsService);
   private readonly translateService = inject(TranslateService);
   protected readonly regionMapService = inject(RegionMapService);

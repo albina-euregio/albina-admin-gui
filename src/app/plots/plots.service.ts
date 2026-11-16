@@ -3,7 +3,7 @@ import { Injectable } from "@angular/core";
 import * as v from "valibot";
 
 @Injectable()
-export class GraphicsService {
+export class PlotsService {
   /** Weather stations of the LINEA listing, without duplicates. */
   async loadLineaStations(): Promise<Feature[]> {
     const stationById = new Map<string, Feature>();

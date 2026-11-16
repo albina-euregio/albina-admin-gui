@@ -16,14 +16,14 @@ import { TranslatePipe } from "@ngx-translate/core";
 
 import { StationPoint } from "../map/station-layer";
 import { BlogService } from "../providers/blog-service/blog.service";
-import { GraphicsService } from "./graphics.service";
+import { PlotsService } from "./plots.service";
 import { StationMapService } from "./station-map.service";
 
 @Component({
   selector: "app-linea-export",
   standalone: true,
   imports: [CommonModule, TranslatePipe],
-  providers: [GraphicsService, BlogService, StationMapService],
+  providers: [PlotsService, BlogService, StationMapService],
   templateUrl: "./lineaexport.component.html",
   styleUrls: ["./lineaexport.component.css"],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -34,7 +34,7 @@ export class LineaExportComponent implements AfterViewInit {
   selectedIds: string[] = [];
 
   private mapService = inject(StationMapService);
-  private graphicsService = inject(GraphicsService);
+  private graphicsService = inject(PlotsService);
 
   private searchTimeout: ReturnType<typeof setTimeout> | undefined;
   readonly stationsMap = viewChild<ElementRef<HTMLDivElement>>("stationsMap");
