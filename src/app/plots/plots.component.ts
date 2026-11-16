@@ -8,7 +8,7 @@ import { LineaExportComponent } from "./lineaexport.component";
 import { StatisticsWorkspaceComponent } from "./statistics/statistics-workspace.component";
 
 /** Route segments of the tabs; `awsstats` and `yearlystats` are kept for existing links. */
-const TABS = ["lineaexport", "awsstats", "yearlystats"] as const;
+const TABS = ["lineaexport", "awsstats", "yearlystats", "incidents"] as const;
 type Tab = (typeof TABS)[number];
 
 @Component({

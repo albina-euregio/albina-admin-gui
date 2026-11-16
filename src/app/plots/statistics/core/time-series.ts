@@ -125,3 +125,21 @@ export async function mapWithConcurrency<T, R>(
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
   return results;
 }
+
+/**
+ * Splits `[start, end]` at the season boundaries of the incident database (1 October), so every
+ * chunk lies within one season.
+ */
+export function chunkBySeason(start: string, end: string): { start: string; end: string }[] {
+  if (!start || !end || start > end) return [];
+  const chunks: { start: string; end: string }[] = [];
+  let chunkStart = start;
+  while (chunkStart <= end) {
+    const year = Number(chunkStart.slice(0, 4));
+    const nextSeason = chunkStart.slice(5) >= "10-01" ? `${year + 1}-10-01` : `${year}-10-01`;
+    const seasonEnd = Temporal.PlainDate.from(nextSeason).subtract({ days: 1 }).toString();
+    chunks.push({ start: chunkStart, end: seasonEnd < end ? seasonEnd : end });
+    chunkStart = nextSeason;
+  }
+  return chunks;
+}

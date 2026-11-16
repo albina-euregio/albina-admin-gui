@@ -16,17 +16,18 @@ export type DataKey =
   | "stress"
   | "weather"
   | "microRegionOutlines"
+  | "incidents"
   | "trainings"
   | "reference";
 
 /** Replaces the former awsstats/yearlystats split; one tab per category. */
-export type PlotCategory = "micro-region-level" | "region-level";
+export type PlotCategory = "micro-region-level" | "region-level" | "incident-level";
 
 export type PlotType = "line" | "bar" | "stacked-bar" | "heatmap" | "histogram" | "map";
 
 /**
  * How a plot reacts to the spatial selection of the workspace.
- * - `microRegions`: filtered by the micro-regions picked on the map (micro-region-level tab)
+ * - `microRegions`: filtered by the micro-regions picked on the map (micro-region-level and incident-level tab)
  * - `regions`: filtered by the selected bulletin regions (region-level tab)
  * - `none`: always uses all loaded data
  */
@@ -64,6 +65,21 @@ export interface StatisticsObservation {
   triggerType: "artificial" | "spontaneous" | "unknown";
 }
 
+/** A normalized incident (recorded avalanche) of the incident database, see `sources/incident-projection.ts`. */
+export interface StatisticsIncident {
+  id: string;
+  /** Milliseconds since epoch. */
+  dateTime: number;
+  latitude: number;
+  longitude: number;
+  location: string | undefined;
+  /** Micro-region of the avalanche (e.g. `AT-07-04-01`). */
+  microRegion: string | undefined;
+  /** People caught by the avalanche. */
+  victims: number;
+  fatalities: number;
+}
+
 export interface StatisticsQuery {
   readonly startDate: string;
   readonly endDate: string;
@@ -77,6 +93,8 @@ export interface StatisticsQuery {
   readonly fieldTrainings: readonly string[];
   readonly virtualTrainings: readonly string[];
   readonly dangerRatingReference: readonly number[];
+  /** Highlight incidents with fatalities (incident maps). */
+  readonly markFatalities: boolean;
 }
 
 /** Loaded data handed to {@link PlotDefinition.compute}; sources that were not required are empty. */
@@ -88,6 +106,7 @@ export interface StatisticsData {
   readonly stress: TeamStressLevels;
   readonly weather: DailySeries | null;
   readonly microRegionOutlines: MicroRegionOutlines | null;
+  readonly incidents: readonly StatisticsIncident[];
 }
 
 export interface StatisticsIcons {

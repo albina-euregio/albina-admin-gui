@@ -12,7 +12,7 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import type { EChartsOption, MapSeriesOption } from "echarts";
+import type { EChartsOption, GeoComponentOption, MapSeriesOption } from "echarts";
 import type { ECharts } from "echarts/core";
 import { NgxEchartsDirective } from "ngx-echarts";
 
@@ -56,7 +56,7 @@ export class StatisticsPlotComponent {
   protected readonly showRegionNumbers = signal(true);
   protected readonly option = computed(() => {
     const optionFor = this.optionFor();
-    return optionFor ? applyPlotStyle(optionFor(this.styleId()), this.style()) : null;
+    return optionFor ? applyPlotStyle(optionFor(this.styleId()), this.style(), { tooltip: true }) : null;
   });
   /** Re-creates the chart whenever the preset changes, since init options cannot be updated. */
   protected readonly charts = computed(() => [this.style()]);
@@ -96,10 +96,12 @@ export class StatisticsPlotComponent {
       const optionFor = this.optionFor();
       if (!optionFor) return;
 
-      const option = applyPlotStyle(this.configureMap(optionFor(this.styleId())), {
-        ...this.style(),
-        showTitle,
-      });
+      const option = applyPlotStyle(
+        this.configureMap(optionFor(this.styleId())),
+        { ...this.style(), showTitle },
+        // the preview shows the tooltips of every preset; the export drops them
+        { tooltip: true },
+      );
 
       chart.setOption(option, {
         notMerge: false,
@@ -152,17 +154,15 @@ export class StatisticsPlotComponent {
   }
 
   private configureMap(option: EChartsOption): EChartsOption {
-    if (this.plot().type !== "map" || !option.series) return option;
-    const series = Array.isArray(option.series) ? option.series : [option.series];
+    if (this.plot().type !== "map") return option;
+    const show = this.showRegionNumbers();
+    const withLabel = <T extends { label?: object }>(item: T): T => ({ ...item, label: { ...item.label, show } });
+    const series = option.series ? (Array.isArray(option.series) ? option.series : [option.series]) : [];
     return {
       ...option,
-      series: series.map((item) => {
-        if (item.type !== "map") return item;
-        const mapSeries = item as MapSeriesOption;
-        return {
-          ...mapSeries,
-          label: { ...mapSeries.label, show: this.showRegionNumbers() },
-        };
+      series: series.map((item) => (item.type === "map" ? withLabel(item as MapSeriesOption) : item)),
+      ...(option.geo && {
+        geo: (Array.isArray(option.geo) ? option.geo : [option.geo]).map((geo) => withLabel(geo as GeoComponentOption)),
       }),
     };
   }

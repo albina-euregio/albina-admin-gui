@@ -14,6 +14,7 @@ import { isoDateRange } from "../core/time-series";
 import { loadBlogs } from "./blogs.source";
 import { bulletinRequestCount, loadBulletins } from "./bulletins.source";
 import { loadDangerSourceVariants } from "./danger-source-variants.source";
+import { IncidentDataService } from "./incident-data.service";
 import { LoadProgress, type ProgressStep, type SourceProgress } from "./load-progress";
 import { loadMicroRegionOutlines } from "./micro-region-outlines.source";
 import { loadObservations, observationRequestCount } from "./observations.source";
@@ -28,6 +29,7 @@ export const EMPTY_STATISTICS_DATA: StatisticsData = {
   stress: {},
   weather: null,
   microRegionOutlines: null,
+  incidents: [],
 };
 
 /**
@@ -42,6 +44,7 @@ export class StatisticsDataService {
   private readonly blogService = inject(BlogService);
   private readonly bulletinsService = inject(BulletinsService);
   private readonly dangerSourcesService = inject(DangerSourcesService);
+  private readonly incidentDataService = inject(IncidentDataService);
   private readonly observationsService = inject(AlbinaObservationsService);
   private readonly regionsService = inject(RegionsService);
   private readonly translateService = inject(TranslateService);
@@ -74,7 +77,7 @@ export class StatisticsDataService {
   ): Promise<StatisticsData> {
     const progress = new LoadProgress(onProgress);
     const { startDate, endDate } = query;
-    const [bulletins, observations, dangerSourceVariants, blogs, stress, weather, microRegionOutlines] =
+    const [bulletins, observations, dangerSourceVariants, blogs, stress, weather, microRegionOutlines, incidents] =
       await Promise.all([
         required.has("bulletins") ? this.loadBulletins(query, progress) : EMPTY_STATISTICS_DATA.bulletins,
         required.has("observations")
@@ -105,6 +108,7 @@ export class StatisticsDataService {
               loadMicroRegionOutlines(this.regionsService),
             )
           : null,
+        required.has("incidents") ? this.loadIncidents(query, progress) : EMPTY_STATISTICS_DATA.incidents,
       ]);
     return {
       bulletins,
@@ -114,7 +118,17 @@ export class StatisticsDataService {
       stress,
       weather,
       microRegionOutlines,
+      incidents,
     } as StatisticsData;
+  }
+
+  private loadIncidents(query: StatisticsQuery, progress: LoadProgress) {
+    const regionCodes = this.incidentDataService.regionCodes();
+    return this.cached(
+      ["incidents", query.startDate, query.endDate, ...regionCodes],
+      progress.start("incidents", this.incidentDataService.requestCount(query.startDate, query.endDate, regionCodes)),
+      (onStep) => this.incidentDataService.load(query.startDate, query.endDate, regionCodes, onStep),
+    );
   }
 
   private loadBulletins(query: StatisticsQuery, progress: LoadProgress) {

@@ -40,6 +40,19 @@
           </div>
         </div>
       </tab>
+      <tab [active]="activeTab() === 'incidents'" (selectTab)="showTab('incidents')">
+        <ng-template tabHeading>
+          <i class="ph ph-warning me-1"></i>
+          {{ "plots.title.incidents" | translate }}
+        </ng-template>
+        <div class="card">
+          <div class="card-body">
+            @if (activeTab() === "incidents") {
+              <app-statistics-workspace category="incident-level" />
+            }
+          </div>
+        </div>
+      </tab>
     </tabset>
   }
 </div>

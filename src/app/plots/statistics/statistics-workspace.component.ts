@@ -19,6 +19,7 @@ import { BlogService } from "app/providers/blog-service/blog.service";
 import { RegionsService } from "app/providers/regions-service/regions.service";
 import { map, startWith } from "rxjs/operators";
 
+import { IncidentService } from "../../incidents/incident.service";
 import { RegionMapService } from "../../map/region-map.service";
 import type { StationPoint } from "../../map/station-layer";
 import { HelpIconComponent } from "../../shared/help-icon.component";
@@ -37,6 +38,7 @@ import type {
 import { plotsOfCategory } from "./core/plot-registry";
 import { PLOT_STYLES } from "./core/plot-styles";
 import { lastDays, season } from "./core/time-series";
+import { IncidentDataService } from "./sources/incident-data.service";
 import { progressFraction, type SourceProgress } from "./sources/load-progress";
 import { StatisticsDataService } from "./sources/statistics-data.service";
 import { StatisticsPlotComponent } from "./statistics-plot.component";
@@ -46,14 +48,17 @@ interface QuickRange {
   days: number | "season" | "lastSeason";
 }
 
+const MICRO_REGION_QUICK_RANGES: QuickRange[] = [
+  { id: "last7", days: 7 },
+  { id: "last30", days: 30 },
+  { id: "last90", days: 90 },
+  { id: "season", days: "season" },
+  { id: "lastSeason", days: "lastSeason" },
+];
+
 const QUICK_RANGES: Record<PlotCategory, QuickRange[]> = {
-  "micro-region-level": [
-    { id: "last7", days: 7 },
-    { id: "last30", days: 30 },
-    { id: "last90", days: 90 },
-    { id: "season", days: "season" },
-    { id: "lastSeason", days: "lastSeason" },
-  ],
+  "micro-region-level": MICRO_REGION_QUICK_RANGES,
+  "incident-level": MICRO_REGION_QUICK_RANGES,
   "region-level": [
     { id: "last90", days: 90 },
     { id: "last180", days: 180 },
@@ -65,6 +70,7 @@ const QUICK_RANGES: Record<PlotCategory, QuickRange[]> = {
 const DEFAULT_PLOTS: Record<PlotCategory, string[]> = {
   "micro-region-level": ["observations"],
   "region-level": ["danger-rating-micro-regions-bars"],
+  "incident-level": ["incidents-map"],
 };
 
 const DEFAULT_STATION = {
@@ -86,7 +92,16 @@ interface PlotCard {
 @Component({
   selector: "app-statistics-workspace",
   imports: [FormsModule, TranslatePipe, StatisticsPlotComponent, HelpIconComponent],
-  providers: [AlbinaObservationsService, PlotsService, RegionMapService, StationMapService, StatisticsDataService],
+  providers: [
+    AlbinaObservationsService,
+    BlogService,
+    IncidentDataService,
+    IncidentService,
+    PlotsService,
+    RegionMapService,
+    StationMapService,
+    StatisticsDataService,
+  ],
   templateUrl: "./statistics-workspace.component.html",
   styleUrl: "./statistics-workspace.component.scss",
 })
@@ -100,6 +115,9 @@ export class StatisticsWorkspaceComponent {
   protected readonly stationMapService = inject(StationMapService);
 
   readonly category = input.required<PlotCategory>();
+  /** The micro-region map is shown on the tabs whose plots are filtered by micro-regions. */
+  protected readonly hasRegionMap = computed(() => this.category() !== "region-level");
+  protected readonly hasStationMap = computed(() => this.category() === "micro-region-level");
 
   // ---- step 1: plots --------------------------------------------------------
   protected readonly plots = computed(() =>
@@ -140,6 +158,8 @@ export class StatisticsWorkspaceComponent {
   protected readonly requiredData = computed(() => this.dataService.requiredData(this.selectedPlots()));
   protected readonly showTrainingInputs = computed(() => this.requiredData().has("trainings"));
   protected readonly showReferenceInput = computed(() => this.requiredData().has("reference"));
+  protected readonly showIncidentOptions = computed(() => this.requiredData().has("incidents"));
+  protected readonly markFatalities = signal(true);
 
   // ---- step 3: plots ----------------------------------------------------------
   protected readonly loading = signal(false);
@@ -199,7 +219,7 @@ export class StatisticsWorkspaceComponent {
     loadStatisticsIcons().then((icons) => this.icons.set(icons));
     afterNextRender(() => {
       this.applyQuickRange(this.quickRanges().at(-1)!, false);
-      if (this.category() === "micro-region-level") {
+      if (this.hasRegionMap()) {
         void this.initMaps();
       }
     });
@@ -317,6 +337,7 @@ export class StatisticsWorkspaceComponent {
       fieldTrainings: parseDates(this.fieldTrainings()),
       virtualTrainings: parseDates(this.virtualTrainings()),
       dangerRatingReference: parseNumbers(this.dangerRatingReference()),
+      markFatalities: this.markFatalities(),
     };
   }
 
@@ -355,7 +376,7 @@ export class StatisticsWorkspaceComponent {
     };
   }
 
-  // ---- maps (micro-region-level) -------------------------------------------
+  // ---- maps (micro-region-level, incident-level) ----------------------------
 
   private async initMaps(): Promise<void> {
     const regionHost = this.mapHost()?.nativeElement;

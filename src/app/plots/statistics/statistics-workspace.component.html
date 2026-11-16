@@ -1,4 +1,4 @@
-<div class="statistics-controls" [class.has-maps]="category() === 'micro-region-level'">
+<div class="statistics-controls" [class.has-maps]="hasRegionMap()">
   <div class="statistics-panel">
     <!-- 1. plots -->
     <fieldset class="statistics-step">
@@ -27,8 +27,8 @@
     </fieldset>
   </div>
 
-  @if (category() === "micro-region-level") {
-    <div class="statistics-maps">
+  @if (hasRegionMap()) {
+    <div class="statistics-maps" [class.is-single]="!hasStationMap()">
       <div class="statistics-panel">
         <div class="statistics-map-header">
           <span class="statistics-step-title">{{ "plots.label.microRegions" | translate }}</span>
@@ -46,23 +46,25 @@
         </div>
         <div #regionMapHost class="statistics-map"></div>
       </div>
-      <div class="statistics-panel">
-        <div class="statistics-map-header">
-          <span class="statistics-step-title">{{ "plots.label.weatherStation" | translate }}</span>
-          <span class="statistics-map-selection">{{ station().name }}</span>
-          <button
-            class="btn btn-sm"
-            type="button"
-            [class.btn-primary]="precipitationOnly()"
-            [class.btn-outline-secondary]="!precipitationOnly()"
-            [title]="'plots.label.precipitationOnlyHint' | translate"
-            (click)="togglePrecipitationOnly()"
-          >
-            {{ "plots.label.precipitationOnly" | translate }}
-          </button>
+      @if (hasStationMap()) {
+        <div class="statistics-panel">
+          <div class="statistics-map-header">
+            <span class="statistics-step-title">{{ "plots.label.weatherStation" | translate }}</span>
+            <span class="statistics-map-selection">{{ station().name }}</span>
+            <button
+              class="btn btn-sm"
+              type="button"
+              [class.btn-primary]="precipitationOnly()"
+              [class.btn-outline-secondary]="!precipitationOnly()"
+              [title]="'plots.label.precipitationOnlyHint' | translate"
+              (click)="togglePrecipitationOnly()"
+            >
+              {{ "plots.label.precipitationOnly" | translate }}
+            </button>
+          </div>
+          <div #stationMapHost class="statistics-map"></div>
         </div>
-        <div #stationMapHost class="statistics-map"></div>
-      </div>
+      }
     </div>
   }
 </div>
@@ -173,6 +175,25 @@
           (ngModelChange)="dangerRatingReference.set($event)"
         />
         <div class="form-text">{{ "plots.hint.dangerRatingReference" | translate }}</div>
+      </div>
+    }
+
+    @if (showIncidentOptions()) {
+      <div class="statistics-field">
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            [id]="'statistics-mark-fatalities-' + category()"
+            [ngModel]="markFatalities()"
+            (ngModelChange)="markFatalities.set($event)"
+          />
+          <label class="form-check-label" [for]="'statistics-mark-fatalities-' + category()">
+            {{ "plots.label.markFatalities" | translate }}
+          </label>
+        </div>
+        <div class="form-text">{{ "plots.hint.markFatalities" | translate }}</div>
       </div>
     }
 

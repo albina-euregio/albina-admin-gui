@@ -4,6 +4,7 @@ import { formatDangerLevel } from "../../src/app/plots/statistics/core/danger-ra
 import { toDataUrl } from "../../src/app/plots/statistics/core/icons";
 import { applyPlotStyle, PLOT_STYLES } from "../../src/app/plots/statistics/core/plot-styles";
 import {
+  chunkBySeason,
   chunkDateRange,
   dayTimestamp,
   mapWithConcurrency,
@@ -11,6 +12,7 @@ import {
   season,
   toPoints,
 } from "../../src/app/plots/statistics/core/time-series";
+import { toStatisticsIncident } from "../../src/app/plots/statistics/sources/incident-projection";
 import { toStatisticsObservation } from "../../src/app/plots/statistics/sources/observation-projection";
 import { day, type Loose } from "./utils";
 
@@ -163,6 +165,19 @@ test.describe("plot styles", () => {
     expect(styled.grid[0].top).toBeGreaterThan(styled.legend[0].top);
   });
 
+  test("tooltips are kept on screen and in the preview of every preset, but not in the export", () => {
+    const map = { geo: { map: "x", tooltip: { show: true } }, series: [{ type: "scatter", tooltip: { show: true } }] };
+    const tooltips = (styled: Loose) => [styled.tooltip, styled.geo[0].tooltip, styled.series[0].tooltip];
+    const shown = [undefined, { show: true }, { show: true }];
+    const hidden = [{ show: false }, { show: false }, { show: false }];
+    expect(tooltips(applyPlotStyle(map as never, PLOT_STYLES.screen) as Loose)).toEqual(shown);
+    for (const styleId of ["pptx", "blog", "a4-portrait"] as const) {
+      const style = PLOT_STYLES[styleId];
+      expect(tooltips(applyPlotStyle(map as never, style, { tooltip: true }) as Loose), styleId).toEqual(shown);
+      expect(tooltips(applyPlotStyle(map as never, style) as Loose), styleId).toEqual(hidden);
+    }
+  });
+
   test("pptx scales fonts and lines and drops interactive components", () => {
     const style = PLOT_STYLES.pptx;
     const styled = applyPlotStyle(option, style) as Loose;
@@ -187,5 +202,57 @@ test.describe("plot styles", () => {
     for (const style of Object.values(PLOT_STYLES)) {
       expect(style.fontFamily, style.id).not.toContain('"');
     }
+  });
+});
+
+test.describe("incident helpers", () => {
+  test("chunkBySeason splits the range on 1 October", () => {
+    expect(chunkBySeason("2025-09-01", "2026-11-05")).toEqual([
+      { start: "2025-09-01", end: "2025-09-30" },
+      { start: "2025-10-01", end: "2026-09-30" },
+      { start: "2026-10-01", end: "2026-11-05" },
+    ]);
+    expect(chunkBySeason("2026-01-01", "2026-01-31")).toEqual([{ start: "2026-01-01", end: "2026-01-31" }]);
+    expect(chunkBySeason("2026-02-01", "2026-01-01")).toEqual([]);
+  });
+
+  test("the incident projection counts victims and looks up missing micro-regions", () => {
+    const victims = [
+      { caught: "Involved", burialDegree: "FullyBuried", fatalInjured: "Fatal" },
+      { caught: "Involved", burialDegree: "NotBuried", fatalInjured: "Uninjured" },
+      { caught: "NotInvolved" },
+    ] as never;
+    expect(
+      toStatisticsIncident({
+        id: "1",
+        dateTime: new Date("2026-01-02T10:00:00Z"),
+        latitude: 47,
+        longitude: 11,
+        location: "Somewhere",
+        avalancheRegion: "AT-07-01",
+        victimInformation: victims,
+      }),
+    ).toEqual({
+      id: "1",
+      dateTime: Date.parse("2026-01-02T10:00:00Z"),
+      latitude: 47,
+      longitude: 11,
+      location: "Somewhere",
+      microRegion: "AT-07-01",
+      victims: 2,
+      fatalities: 1,
+    });
+    // only the (public) summary, no micro-region
+    const summaryOnly = toStatisticsIncident(
+      {
+        dateTime: new Date("2026-01-02T10:00:00Z"),
+        latitude: 47,
+        longitude: 11,
+        involvementsFatalitiesBurials: { numberInvolved: 4, fatalities: 3 },
+      },
+      () => "AT-07-02",
+    );
+    expect([summaryOnly?.microRegion, summaryOnly?.victims, summaryOnly?.fatalities]).toEqual(["AT-07-02", 4, 3]);
+    expect(toStatisticsIncident({ dateTime: new Date("2026-01-02"), latitude: undefined, longitude: 11 })).toBeNull();
   });
 });

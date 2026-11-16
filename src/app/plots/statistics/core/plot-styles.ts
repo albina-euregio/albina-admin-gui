@@ -75,8 +75,15 @@ const asArray = <T>(value: T | T[] | undefined): T[] =>
 /**
  * Applies a preset to an option produced by a plot definition: fonts, line widths, title/legend placement,
  * grid margins and (for non-screen presets) removal of interactive components.
+ *
+ * Tooltips are kept for interactive presets only, unless `tooltip` is set: the on-screen preview shows them
+ * for every preset, the export never does.
  */
-export function applyPlotStyle(option: EChartsOption, style: PlotStyle): EChartsOption {
+export function applyPlotStyle(
+  option: EChartsOption,
+  style: PlotStyle,
+  { tooltip = style.interactive }: { tooltip?: boolean } = {},
+): EChartsOption {
   const fontSize = style.fontSize;
   const gap = Math.round(fontSize * 0.75);
   const titles = asArray(option.title as AnyRecord | AnyRecord[]);
@@ -115,6 +122,10 @@ export function applyPlotStyle(option: EChartsOption, style: PlotStyle): ECharts
     };
   };
 
+  // component tooltips (e.g. `geo.tooltip`) would show up even if the global tooltip is hidden
+  const withoutTooltip = (component: AnyRecord): AnyRecord =>
+    tooltip || !component["tooltip"] ? component : { ...component, tooltip: { show: false } };
+
   return {
     ...option,
     backgroundColor: style.background,
@@ -144,7 +155,15 @@ export function applyPlotStyle(option: EChartsOption, style: PlotStyle): ECharts
     grid: asArray(option.grid as AnyRecord | AnyRecord[]).map((grid) => ({ ...margins, ...grid })),
     xAxis: asArray(option.xAxis as AnyRecord | AnyRecord[]).map(styleAxis),
     yAxis: asArray(option.yAxis as AnyRecord | AnyRecord[]).map(styleAxis),
-    series: asArray(option.series as AnyRecord | AnyRecord[]).map(styleSeries),
+    series: asArray(option.series as AnyRecord | AnyRecord[])
+      .map(styleSeries)
+      .map(withoutTooltip),
+    // the geo component of maps with points lays itself out like a map series
+    ...(option.geo && {
+      geo: asArray(option.geo as unknown as AnyRecord | AnyRecord[])
+        .map((geo) => ({ ...margins, ...geo }))
+        .map(withoutTooltip) as unknown,
+    }),
     visualMap: visualMaps.map((visualMap) => ({
       right: gap / 2,
       top: "middle",
@@ -153,7 +172,7 @@ export function applyPlotStyle(option: EChartsOption, style: PlotStyle): ECharts
       textStyle: { fontSize },
       ...visualMap,
     })),
-    tooltip: style.interactive ? option.tooltip : { show: false },
+    tooltip: tooltip ? option.tooltip : { show: false },
     dataZoom: style.interactive ? option.dataZoom : [],
   } as EChartsOption;
 }

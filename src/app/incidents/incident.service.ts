@@ -96,33 +96,7 @@ export class IncidentService {
         const [startDate, endDate] = this.dateRange();
         return { region, startDate, endDate };
       },
-      stream: ({ params: { region, startDate, endDate } }) =>
-        from(
-          albinaApi.getIncidents({
-            query: {
-              region,
-              seasonYear: startDate.getMonth() >= 9 ? startDate.getFullYear() : startDate.getFullYear() - 1,
-              startDate: this.constantsService.getISOStringWithTimezoneOffset(startDate),
-              endDate: this.constantsService.getISOStringWithTimezoneOffset(
-                new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate(), 23, 59, 59, 999),
-              ),
-            },
-            throwOnError: true,
-          }),
-        ).pipe(
-          // The spec types the response as `string`, but it is deserialized to the incident list.
-          map(({ data }) => data as unknown as IncidentView[]),
-          map((is) =>
-            is.flatMap((i) => {
-              const result = this.safeIncidentReport(i);
-              if (!result.success) {
-                console.warn(`Skipping incident ${i.id} that failed to parse`, result.error);
-                return [];
-              }
-              return [result.data as IncidentReport];
-            }),
-          ),
-        ),
+      stream: ({ params: { region, startDate, endDate } }) => this.getIncidents(region, startDate, endDate),
       defaultValue: [] as IncidentReport[],
     });
   }
@@ -149,6 +123,39 @@ export class IncidentService {
    */
   mayChange(): boolean {
     return this.authenticationService.isCurrentUserInRole("ADMIN", "FORECASTER", "FOREMAN");
+  }
+
+  /**
+   * Incidents of a region whose date lies between the start of `startDate` and the end of `endDate`
+   * (local time). Incidents that fail to parse are skipped. The range must not span multiple seasons.
+   */
+  getIncidents(region: string, startDate: Date, endDate: Date): Observable<IncidentReport[]> {
+    return from(
+      albinaApi.getIncidents({
+        query: {
+          region,
+          seasonYear: startDate.getMonth() >= 9 ? startDate.getFullYear() : startDate.getFullYear() - 1,
+          startDate: this.constantsService.getISOStringWithTimezoneOffset(startDate),
+          endDate: this.constantsService.getISOStringWithTimezoneOffset(
+            new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate(), 23, 59, 59, 999),
+          ),
+        },
+        throwOnError: true,
+      }),
+    ).pipe(
+      // The spec types the response as `string`, but it is deserialized to the incident list.
+      map(({ data }) => data as unknown as IncidentView[]),
+      map((is) =>
+        is.flatMap((i) => {
+          const result = this.safeIncidentReport(i);
+          if (!result.success) {
+            console.warn(`Skipping incident ${i.id} that failed to parse`, result.error);
+            return [];
+          }
+          return [result.data as IncidentReport];
+        }),
+      ),
+    );
   }
 
   private safeIncidentReport(i: IncidentView) {

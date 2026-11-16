@@ -8,6 +8,7 @@ import { dangerRatingDistributionPlot } from "../plots/danger-rating-distributio
 import { dangerRatingMicroRegionsPlot } from "../plots/danger-rating-micro-regions";
 import { dangerRatingMicroRegionsBarsPlot } from "../plots/danger-rating-micro-regions-bars";
 import { matrixParameterPlots } from "../plots/danger-source-variants-matrix-parameter";
+import { incidentsMapPlot } from "../plots/incidents-map";
 import { observationsPlot } from "../plots/observations";
 import { observationsMicroRegionsPlot } from "../plots/observations-micro-regions";
 import { productsPlot } from "../plots/products";
@@ -34,6 +35,7 @@ export const STATISTICS_PLOTS: readonly PlotDefinition<unknown>[] = [
   avalancheProblemMicroRegionsPlot,
   productsPlot,
   stressLevelPlot,
+  incidentsMapPlot,
 ] as readonly PlotDefinition<unknown>[];
 
 export function plotsOfCategory(category: PlotCategory): PlotDefinition<unknown>[] {

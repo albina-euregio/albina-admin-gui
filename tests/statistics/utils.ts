@@ -2,9 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 import type { EChartsOption } from "echarts";
-import { BarChart, CustomChart, HeatmapChart, LineChart, MapChart } from "echarts/charts";
+import { BarChart, CustomChart, HeatmapChart, LineChart, MapChart, ScatterChart } from "echarts/charts";
 import {
   DataZoomComponent,
+  GeoComponent,
   GridComponent,
   LegendComponent,
   MarkAreaComponent,
@@ -25,6 +26,7 @@ import type {
   PlotStyleId,
   StatisticsData,
   StatisticsIcons,
+  StatisticsIncident,
   StatisticsObservation,
   StatisticsQuery,
 } from "../../src/app/plots/statistics/core/plot-definition";
@@ -38,12 +40,14 @@ echarts.use([
   BarChart,
   CustomChart,
   DataZoomComponent,
+  GeoComponent,
   GridComponent,
   HeatmapChart,
   LegendComponent,
   LineChart,
   MapChart,
   MarkAreaComponent,
+  ScatterChart,
   SVGRenderer,
   TitleComponent,
   TooltipComponent,
@@ -104,6 +108,7 @@ export function query(overrides: Partial<StatisticsQuery> = {}): StatisticsQuery
     fieldTrainings: [],
     virtualTrainings: [],
     dangerRatingReference: [],
+    markFatalities: true,
     ...overrides,
   };
 }
@@ -117,6 +122,7 @@ export function data(overrides: Partial<StatisticsData> = {}): StatisticsData {
     stress: {},
     weather: null,
     microRegionOutlines: null,
+    incidents: [],
     ...overrides,
   };
 }
@@ -179,6 +185,23 @@ export function observation(date: string, overrides: Partial<StatisticsObservati
     region: "AT-07-01",
     avalancheSize: null,
     triggerType: "unknown",
+    ...overrides,
+  };
+}
+
+let incidentCount = 0;
+
+/** A recorded avalanche of the incident database at 10:00 UTC of `date`, by default in the middle of AT-07-01. */
+export function incident(date: string, overrides: Partial<StatisticsIncident> = {}): StatisticsIncident {
+  return {
+    id: `incident-${++incidentCount}`,
+    dateTime: Date.parse(`${date}T10:00:00Z`),
+    latitude: 47.1,
+    longitude: 11.1,
+    location: "Test slope",
+    microRegion: "AT-07-01",
+    victims: 1,
+    fatalities: 0,
     ...overrides,
   };
 }

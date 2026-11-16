@@ -11,6 +11,7 @@ import {
   bulletin,
   data,
   day,
+  incident,
   microRegionOutlines,
   observation,
   query,
@@ -69,6 +70,10 @@ const fixture = data({
   stress: { alice: dates.map((date, i) => ({ date, stressLevel: 30 + 10 * i })) } as never,
   weather: { timestamps: dates.map(day), values: [0, 4, 12, 3, 0] },
   microRegionOutlines: microRegionOutlines(["AT-07-01", "AT-07-02"]),
+  incidents: [
+    incident("2026-01-02", { victims: 3, fatalities: 1 }),
+    incident("2026-01-04", { microRegion: "AT-07-02", latitude: 47.1, longitude: 11.3 }),
+  ],
 });
 
 function queryFor(plot: PlotDefinition<unknown>) {
@@ -83,8 +88,12 @@ function queryFor(plot: PlotDefinition<unknown>) {
 test("every plot is registered once and belongs to one tab", () => {
   const ids = STATISTICS_PLOTS.map((plot) => plot.id);
   expect(new Set(ids).size).toBe(ids.length);
-  expect(plotsOfCategory("micro-region-level").length + plotsOfCategory("region-level").length).toBe(ids.length);
-  expect(ids).toHaveLength(16);
+  expect(
+    plotsOfCategory("micro-region-level").length +
+      plotsOfCategory("region-level").length +
+      plotsOfCategory("incident-level").length,
+  ).toBe(ids.length);
+  expect(ids).toHaveLength(17);
 });
 
 test("every plot folder has its own spec in tests/statistics/plots", () => {

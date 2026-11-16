@@ -1642,7 +1642,8 @@
   "plots": {
     "title": {
       "microRegions": "Micro-region plots",
-      "regions": "Region-level plots"
+      "regions": "Region-level plots",
+      "incidents": "Incident plots"
     },
     "label": {
       "startDate": "Start date",
@@ -1674,12 +1675,14 @@
       "selectPlots": "Select at least one plot and load the data.",
       "requiresMicroRegions": "Requires {{min}}–{{max}} selected micro-regions",
       "requiresOneMicroRegion": "Requires exactly one selected micro-region",
-      "requiresUserRegion": "Only available for your own region ({{region}})"
+      "requiresUserRegion": "Only available for your own region ({{region}})",
+      "markFatalities": "Mark fatal accidents"
     },
     "hint": {
       "dateChange": "Press 'Load data' to apply the changed dates.",
       "dangerRatingReference": "Reference distribution of the highest danger ratings over several seasons, shown in grey.",
-      "trainings": "Dates separated by comma, e.g. 2026-01-15, 2026-02-10"
+      "trainings": "Dates separated by comma, e.g. 2026-01-15, 2026-02-10",
+      "markFatalities": "Shows avalanches with fatalities as grey points."
     },
     "error": {
       "startDateEndDateRequired": "Start date and end date are required.",
@@ -1757,6 +1760,11 @@
       "stress-level": {
         "title": "Team stress level",
         "description": "Anonymized stress level of the forecasters of your region per day, together with the highest danger rating."
+      },
+      "incidents-map": {
+        "title": "Recorded avalanches",
+        "subtitle": "{{count}} avalanches, {{fatal}} with fatalities · micro-regions: avalanches / people involved",
+        "description": "Avalanches of the incident database in the selected period. The point size shows the number of people involved (1 to 5 or more), fatal accidents can be marked in grey. Micro-regions are labelled with their total number of avalanches and people involved. Shows the micro-regions selected on the map, or all of them if none is selected."
       }
     },
     "axis": {
@@ -1794,7 +1802,11 @@
       "blogs": "Blogs",
       "forecaster": "Forecaster {{number}}",
       "reference": "Reference",
-      "selectedPeriod": "Selected period"
+      "selectedPeriod": "Selected period",
+      "recordedAvalanches": "Recorded avalanches",
+      "fatalAccidents": "Fatal accidents",
+      "victims": "People involved",
+      "fatalities": "Fatalities"
     },
     "dangerRating": {
       "low": "Low",
@@ -1819,7 +1831,8 @@
       "blogs": "Blogs (regions)",
       "stress": "Stress levels",
       "weather": "Weather station",
-      "microRegionOutlines": "Micro-region outlines"
+      "microRegionOutlines": "Micro-region outlines",
+      "incidents": "Incidents (regions and seasons)"
     },
     "matrix": {
       "snowpackStability": {
