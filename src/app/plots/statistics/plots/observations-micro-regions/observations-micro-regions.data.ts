@@ -1,3 +1,4 @@
+import { selectedOutlines } from "../../core/map";
 import type { MicroRegionOutlines, StatisticsData, StatisticsQuery } from "../../core/plot-definition";
 
 export interface ObservationsMicroRegionsData {
@@ -16,18 +17,15 @@ export function computeObservationsMicroRegions(
   data: StatisticsData,
   query: StatisticsQuery,
 ): ObservationsMicroRegionsData {
-  const selected = new Set(query.microRegions);
-  const features = (data.microRegionOutlines?.features ?? []).filter(
-    (feature) => selected.size === 0 || selected.has(feature.properties.id),
-  );
-  const perRegion = new Map(features.map((feature) => [feature.properties.id, 0]));
+  const outlines = selectedOutlines(data, query);
+  const perRegion = new Map(outlines.features.map((feature) => [feature.properties.id, 0]));
   for (const observation of data.observations) {
     const count = perRegion.get(observation.region ?? "");
     if (count !== undefined) perRegion.set(observation.region!, count + 1);
   }
   const counts = [...perRegion].map(([id, count]) => ({ id, count }));
   return {
-    outlines: { type: "FeatureCollection", features },
+    outlines,
     counts,
     max: Math.max(0, ...counts.map((region) => region.count)),
   };

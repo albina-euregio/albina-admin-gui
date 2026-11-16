@@ -1,8 +1,8 @@
 import type { EChartsOption, MapSeriesOption } from "echarts";
-import * as echarts from "echarts/core";
 
 import { baseOption, formatNumber, HEATMAP_COLORS } from "../../core/chart-helpers";
-import type { MicroRegionOutlines, PlotRenderContext } from "../../core/plot-definition";
+import { registerOutlines, WEB_MERCATOR } from "../../core/map";
+import type { PlotRenderContext } from "../../core/plot-definition";
 import type { ObservationsMicroRegionsData } from "./observations-micro-regions.data";
 
 export function observationsMicroRegionsOption(
@@ -14,7 +14,7 @@ export function observationsMicroRegionsOption(
   const series: MapSeriesOption = {
     type: "map",
     name: context.translate("plots.series.observations"),
-    map: registerOutlines(data.outlines),
+    map: registerOutlines(data.outlines, "observations-micro-regions"),
     nameProperty: "id",
     projection: WEB_MERCATOR,
     roam: context.style.interactive,
@@ -60,25 +60,4 @@ export function observationsMicroRegionsOption(
     },
     series: [series],
   };
-}
-
-const WEB_MERCATOR = {
-  project: ([lng, lat]: number[]) => [lng, (-Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI],
-  unproject: ([x, y]: number[]) => [x, (Math.atan(Math.exp((-y * Math.PI) / 180)) * 360) / Math.PI - 90],
-};
-
-/** Registers the outlines as ECharts map, named after the contained micro-regions so differing sets do not clash. */
-function registerOutlines(outlines: MicroRegionOutlines): string {
-  const ids = outlines.features.map((feature) => feature.properties.id).join(",");
-  const name = `observations-micro-regions-${hash(ids)}`;
-  if (!echarts.getMap(name)) {
-    echarts.registerMap(name, outlines as Parameters<typeof echarts.registerMap>[1]);
-  }
-  return name;
-}
-
-function hash(text: string): string {
-  let h = 5381;
-  for (let i = 0; i < text.length; i++) h = (h * 33) ^ text.charCodeAt(i);
-  return (h >>> 0).toString(36);
 }

@@ -16,6 +16,7 @@ import { BarChart, CustomChart, HeatmapChart, LineChart, MapChart, ScatterChart 
 import {
   DatasetComponent,
   DataZoomComponent,
+  GeoComponent,
   GridComponent,
   LegendComponent,
   MarkAreaComponent,
@@ -43,6 +44,7 @@ echarts.use([
   CustomChart,
   DatasetComponent,
   DataZoomComponent,
+  GeoComponent,
   GridComponent,
   HeatmapChart,
   LegendComponent,
