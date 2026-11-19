@@ -288,3 +288,48 @@ function alongLine(line: Position[], fraction: number): Position {
   }
   return line[line.length - 1];
 }
+
+/** What a single property of the report would become when filled from avyref. */
+export interface AvyrefChange {
+  /** The report field, or `point` for latitude and longitude together. */
+  key: keyof AvyrefAvalancheFields | "lineCoordinatesText" | "polygonCoordinatesText" | "point";
+  /** The report's value now, undefined if it is empty. */
+  current?: unknown;
+  /** The value from avyref. */
+  next: unknown;
+  /** The report fields to set when the change is applied. */
+  patch: Partial<IncidentReport>;
+}
+
+/**
+ * The properties of the report that filling it with `geodata` would change, in the order of the form.
+ * Properties avyref has nothing for, or that already hold avyref's value, are left out. A change with
+ * a `current` value overwrites existing data.
+ */
+export function avyrefChanges(report: IncidentReport, geodata: AvyrefGeodata): AvyrefChange[] {
+  const changes: AvyrefChange[] = [];
+  const isEmpty = (value: unknown) => value == null || (typeof value === "string" && !value.trim());
+  const add = (key: AvyrefChange["key"], current: unknown, next: unknown, patch: Partial<IncidentReport>) => {
+    if (isEmpty(next)) return;
+    const value = typeof current === "string" ? current.trim() : current;
+    if (value === next) return;
+    changes.push({ key, current: isEmpty(value) ? undefined : value, next, patch });
+  };
+
+  const point = geodata.midpoint;
+  if (point) {
+    const current =
+      report.latitude != null && report.longitude != null ? { lat: report.latitude, lng: report.longitude } : undefined;
+    if (current?.lat !== point.lat || current?.lng !== point.lng) {
+      changes.push({ key: "point", current, next: point, patch: { latitude: point.lat, longitude: point.lng } });
+    }
+  }
+  add("lineCoordinatesText", report.lineCoordinatesText, geodata.line, { lineCoordinatesText: geodata.line });
+  add("polygonCoordinatesText", report.polygonCoordinatesText, geodata.polygon, {
+    polygonCoordinatesText: geodata.polygon,
+  });
+  for (const key of Object.keys(geodata.fields) as (keyof AvyrefAvalancheFields)[]) {
+    add(key, report[key], geodata.fields[key], { [key]: geodata.fields[key] });
+  }
+  return changes;
+}

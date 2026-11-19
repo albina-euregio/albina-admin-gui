@@ -30,7 +30,8 @@ import { DangerRatingComponent } from "../shared/danger-rating.component";
 import { parseLeitstelleTirol } from "../shared/leitstelle-tirol";
 import { DisplayMode, isEditableDisplayMode, ZodSchemaFormComponent } from "../shared/zod-schema-form.component";
 import { isVisibleFieldsValid } from "../shared/zod-util";
-import { AvyrefAvalanche, avyrefAvalanches, avyrefToGeodata, getAvyref } from "./avyref";
+import { AvyrefAvalanche, avyrefAvalanches, AvyrefChange, avyrefChanges, avyrefToGeodata, getAvyref } from "./avyref";
+import { AvyrefFillDialogComponent } from "./avyref-fill-dialog.component";
 import { IncidentReportGeocodeService } from "./incident-report-geocode.service";
 import { IncidentReportMapService } from "./incident-report-map.service";
 import * as IncidentModels from "./incident-report.model";
@@ -241,43 +242,45 @@ export class IncidentReportEditorComponent implements OnInit {
   }
 
   /**
-   * Fills the line with the crown and the polygon with the whole avalanche from avyref, and the start
-   * zone's aspect, elevation and incline, the deposit elevation, the slab and deposit widths, the
-   * avalanche length and size from its terrain metrics, asking before it overwrites any of them. The point is set to the middle of the
-   * crown only if the report has none.
+   * Fills the line with the crown and the polygon with the whole avalanche from avyref, the point with
+   * the middle of the crown, and the start zone's aspect, elevation and incline, the deposit elevation,
+   * the slab and deposit widths, the avalanche length and size from its terrain metrics. Empty fields
+   * are filled right away; if any of them would overwrite a value of the report, a dialog shows the
+   * differences and lets the user choose which values to take over.
    */
   fillFromAvyref(avalanche: AvyrefAvalanche) {
     const fc = getAvyref(avalanche.attachment);
     const geodata = fc ? avyrefToGeodata(fc, avalanche.avalancheId) : { fields: {} };
-    const report = this.incidentReport();
-    const point = geodata.midpoint;
-    const fields = geodata.fields;
-    if (!geodata.line && !geodata.polygon && !point && !Object.keys(fields).length) {
+    if (!geodata.line && !geodata.polygon && !geodata.midpoint && !Object.keys(geodata.fields).length) {
       alert(this.translateService.instant("incidentReportUI.fillFromAvyrefNothing"));
       return;
     }
-    const overwrites = (text: string | null | undefined, value: string | undefined) =>
-      !!value && !!text?.trim() && text.trim() !== value;
-    const overwritesField = (Object.keys(fields) as (keyof typeof fields)[]).some(
-      (key) => report[key] != null && report[key] !== fields[key],
-    );
-    if (
-      (overwrites(report.lineCoordinatesText, geodata.line) ||
-        overwrites(report.polygonCoordinatesText, geodata.polygon) ||
-        overwritesField) &&
-      !confirm(this.translateService.instant("incidentReportUI.fillFromAvyrefOverwrite"))
-    ) {
+    const changes = avyrefChanges(this.incidentReport(), geodata);
+    if (!changes.length) {
+      alert(this.translateService.instant("incidentReportUI.fillFromAvyrefUpToDate"));
       return;
     }
-    this.incidentReport.set({
-      ...report,
-      ...(geodata.line ? { lineCoordinatesText: geodata.line } : {}),
-      ...(geodata.polygon ? { polygonCoordinatesText: geodata.polygon } : {}),
-      ...(point ? { latitude: point.lat, longitude: point.lng } : {}),
-      ...fields,
+    if (!changes.some((c) => c.current !== undefined)) {
+      this.applyAvyrefChanges(changes);
+      return;
+    }
+    this.modalService.show(AvyrefFillDialogComponent, {
+      class: "modal-xl modal-dialog-scrollable",
+      initialState: {
+        changes,
+        source: this.avyrefAvalancheLabel(avalanche),
+        onApply: (selected: AvyrefChange[]) => this.applyAvyrefChanges(selected),
+      },
     });
+  }
+
+  private applyAvyrefChanges(changes: AvyrefChange[]) {
+    const patch = Object.assign({}, ...changes.map((c) => c.patch)) as Partial<IncidentReport>;
+    this.incidentReport.update((report) => ({ ...report, ...patch }));
     // Country, region, municipality and avalanche region follow the point, as after a map click.
-    if (point) this.geocodeService.reverseGeocode(point.lat, point.lng);
+    if (patch.latitude != null && patch.longitude != null) {
+      this.geocodeService.reverseGeocode(patch.latitude, patch.longitude);
+    }
     this.mapService.drawOnMap(true);
   }
 

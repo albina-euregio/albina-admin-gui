@@ -117,8 +117,22 @@
       "TERTIARY": "Tertiary"
     },
     "fillFromAvyref": "Avyref",
-    "fillFromAvyrefTitle": "Fill the line with the crown and the polygon with the avalanche georeferenced in avyref, the point if it is still empty, and the avalanche size, length, start zone aspect, elevation and incline, deposit elevation and slab and deposit widths",
-    "fillFromAvyrefOverwrite": "Replace the existing line, polygon or avalanche fields with the values from avyref?",
+    "fillFromAvyrefTitle": "Fill the line with the crown and the polygon with the avalanche georeferenced in avyref, the point with the middle of the crown, and the avalanche size, length, start zone aspect, elevation and incline, deposit elevation and slab and deposit widths",
+    "fillFromAvyrefUpToDate": "The report already has all the values from avyref.",
+    "avyrefFill": {
+      "title": "Fill from avyref",
+      "intro": "Some of these values would replace data already in the incident. Choose the ones to take over from avyref.",
+      "property": "Field",
+      "current": "In the incident",
+      "avyref": "From avyref",
+      "empty": "empty",
+      "overwrites": "Overwrites",
+      "points": "{{count}} points",
+      "point": "Point (middle of the crown)",
+      "selectAll": "Select all",
+      "applySelected": "Apply selected ({{count}})",
+      "overwriteAll": "Overwrite all"
+    },
     "fillFromAvyrefNothing": "This avalanche has no crown, area or measurements in avyref yet."
   },
   "incidentReport": {
