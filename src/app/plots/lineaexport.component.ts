@@ -1,5 +1,6 @@
 import "@albina-euregio/linea";
 import { Feature } from "@albina-euregio/linea/listing";
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from "@angular/cdk/drag-drop";
 import { CommonModule } from "@angular/common";
 import {
   AfterViewInit,
@@ -22,7 +23,7 @@ import { StationMapService } from "./station-map.service";
 @Component({
   selector: "app-linea-export",
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe, CdkDropList, CdkDrag],
   providers: [PlotsService, BlogService, StationMapService],
   templateUrl: "./lineaexport.component.html",
   styleUrls: ["./lineaexport.component.css"],
@@ -186,6 +187,14 @@ export class LineaExportComponent implements AfterViewInit {
   removeStation(id: string): void {
     this.selectedIds = this.selectedIds.filter((s) => s !== id);
     this.renderStations();
+  }
+
+  // Reorder the selected stations (drag & drop of the chips)
+  dropStation(event: CdkDragDrop<string[]>): void {
+    if (event.previousIndex === event.currentIndex) return;
+    const ids = [...this.selectedIds];
+    moveItemInArray(ids, event.previousIndex, event.currentIndex);
+    this.selectedIds = ids;
   }
 
   get selectedStations() {

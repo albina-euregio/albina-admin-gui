@@ -40,9 +40,9 @@
 </div>
 
 <!-- Selected station chips -->
-<div class="selected-stations">
+<div class="selected-stations" cdkDropList cdkDropListOrientation="mixed" (cdkDropListDropped)="dropStation($event)">
   @for (id of selectedIds; track id) {
-    <div class="station-chip">
+    <div class="station-chip" cdkDrag>
       {{ getShortNameById(id) }}
       <button (click)="removeStation(id)">×</button>
     </div>
