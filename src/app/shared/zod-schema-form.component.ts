@@ -99,6 +99,8 @@ export class ZodSchemaFormComponent<T extends z.ZodObject, V extends z.infer<T>>
   readonly helpI18n = input<`${string}#${string}`>();
   /** Dynamic `<select>` options keyed by field name, for string fields whose choices are not in the schema. */
   readonly selectOptions = input<Record<string, { value: string; label: string }[]>>({});
+  /** Extra hint texts keyed by field name, shown below the field, e.g. where its value came from. */
+  readonly fieldHints = input<Record<string, { text: string; icon?: string }>>({});
   // Which fields render (and in what order) is chosen by the caller via the `zodType` schema:
   // pass `Schema.pick({...})` / `Schema.omit({...})`. `.pick()` renders in the mask's key order.
   readonly fields = computed(() =>

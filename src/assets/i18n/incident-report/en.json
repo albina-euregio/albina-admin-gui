@@ -133,6 +133,7 @@
       "applySelected": "Apply selected ({{count}})",
       "overwriteAll": "Overwrite all"
     },
+    "avyrefFilledHint": "Filled from avyref on {{date}} ({{source}})",
     "fillFromAvyrefNothing": "This avalanche has no crown, area or measurements in avyref yet."
   },
   "incidentReport": {

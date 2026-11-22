@@ -207,6 +207,7 @@
       [value]="incidentReport()"
       (valueChange)="onLocationFormChange($event)"
       [zodType]="GeneralInformationRestSchema"
+      [fieldHints]="avyrefHints()"
       [labelI18n]="labelI18n"
       [helpI18n]="helpI18n"
     />
@@ -335,6 +336,7 @@
       [value]="incidentReport()"
       (valueChange)="incidentReport.set($event)"
       [zodType]="IncidentModels.AvalancheInformationSchema"
+      [fieldHints]="avyrefHints()"
       [labelI18n]="labelI18n"
       [helpI18n]="helpI18n"
     />

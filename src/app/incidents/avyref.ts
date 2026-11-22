@@ -333,3 +333,64 @@ export function avyrefChanges(report: IncidentReport, geodata: AvyrefGeodata): A
   }
   return changes;
 }
+
+/**
+ * Where a report field's value came from when it was filled from avyref. Kept per field in the report's
+ * `customData.avyrefFilled`, together with the value it was filled with, so a later manual edit of the
+ * field can be told apart from avyref's value.
+ */
+export interface AvyrefFillSource {
+  /** The attachment whose avyref result the value came from; missing while it isn't uploaded yet. */
+  attachmentId?: string;
+  /** The attachment's file name at the time of filling, shown if the attachment can't be found anymore. */
+  fileName?: string;
+  avalancheId: string;
+  avalancheType: AvyrefAvalancheType;
+  avalancheName?: string;
+  /** When the field was filled, as an ISO timestamp. */
+  filledAt: string;
+  /** The value the field was filled with. */
+  value: unknown;
+}
+
+export type AvyrefFilledFields = Partial<Record<keyof IncidentReport, AvyrefFillSource>>;
+
+/** The avyref fill sources stored on the report, by field. */
+export function getAvyrefFilled(report: IncidentReport): AvyrefFilledFields {
+  const value = report?.customData?.["avyrefFilled"];
+  return value && typeof value === "object" ? (value as AvyrefFilledFields) : {};
+}
+
+/**
+ * A copy of the report with `patch` applied and every patched field recorded as filled from `avalanche` at
+ * `filledAt`, keeping other custom data and the sources of the fields not patched.
+ */
+export function withAvyrefFilled(
+  report: IncidentReport,
+  patch: Partial<IncidentReport>,
+  avalanche: AvyrefAvalanche,
+  filledAt: Date,
+): IncidentReport {
+  const source: Omit<AvyrefFillSource, "value"> = {
+    attachmentId: avalanche.attachment.id ?? undefined,
+    fileName: avalanche.attachment.fileName ?? undefined,
+    avalancheId: avalanche.avalancheId,
+    avalancheType: avalanche.type,
+    avalancheName: avalanche.name,
+    filledAt: filledAt.toISOString(),
+  };
+  const filled: AvyrefFilledFields = { ...getAvyrefFilled(report) };
+  for (const [key, value] of Object.entries(patch)) {
+    filled[key as keyof IncidentReport] = { ...source, value };
+  }
+  return { ...report, ...patch, customData: { ...report.customData, avyrefFilled: filled } };
+}
+
+/** The fields of the report that still hold the value they were filled with from avyref, with its source. */
+export function avyrefFilledFields(report: IncidentReport): AvyrefFilledFields {
+  return Object.fromEntries(
+    Object.entries(getAvyrefFilled(report)).filter(
+      ([key, source]) => source && report[key as keyof IncidentReport] === source.value,
+    ),
+  );
+}
