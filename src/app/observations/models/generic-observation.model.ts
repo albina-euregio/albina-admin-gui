@@ -28,6 +28,7 @@ export enum ObservationSource {
   RasBzIt = "RasBzIt",
   PanoCloud = "PanoCloud",
   Wyssen = "Wyssen",
+  Floc = "Floc",
 }
 
 export enum ForecastSource {

@@ -1,5 +1,6 @@
 import { ObservationDatabaseConnection } from "../db/database";
 import { type GenericObservation } from "../generic-observation";
+import { fetchFloc } from "./observations/floc";
 import { fetchLawisIncidents } from "./observations/lawis_incident";
 import { fetchLawisProfiles } from "./observations/lawis_profile";
 import { fetchLolaKronos } from "./observations/lola-kronos";
@@ -41,5 +42,10 @@ async function* fetchAll(
     yield* fetchLwdKip(startDate, endDate);
   } catch (e) {
     console.warn("Failed to fetch lwdkip", e);
+  }
+  try {
+    yield* fetchFloc(startDate, endDate);
+  } catch (e) {
+    console.warn("Failed to fetch floc", e);
   }
 }
