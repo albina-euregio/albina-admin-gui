@@ -55,6 +55,14 @@ echarts.use([
 ]);
 
 const root = path.resolve(__dirname, "../..");
+
+// The specs run in Node, which may lack Temporal (src/main.ts only polyfills it in the browser).
+// Loaded by path: the package exports "./global" for `import` only, but Playwright compiles the specs to CommonJS.
+if (!globalThis.Temporal) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- see above
+  require(path.join(root, "node_modules/temporal-polyfill/global.js"));
+}
+
 const en = JSON.parse(fs.readFileSync(path.join(root, "src/assets/i18n/en.json"), "utf8"));
 
 /** Like `TranslateService.instant`: returns the key itself if it is missing. */
