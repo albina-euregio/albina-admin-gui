@@ -79,7 +79,7 @@ export class LineaExportComponent implements AfterViewInit {
     if (!this.searchTerm) return;
 
     if (this.filteredStations.length === 1) {
-      this.toggleStation(this.filteredStations[0].id);
+      this.selectFromSearch(this.filteredStations[0].id);
     }
   }
 
@@ -111,7 +111,7 @@ export class LineaExportComponent implements AfterViewInit {
         event.preventDefault();
         if (this.activeIndex >= 0) {
           const station = this.filteredStations[this.activeIndex];
-          this.toggleStation(station.id);
+          this.selectFromSearch(station.id);
         }
         break;
 
@@ -141,7 +141,7 @@ export class LineaExportComponent implements AfterViewInit {
         );
 
         if (exact) {
-          this.toggleStation(exact.id);
+          this.selectFromSearch(exact.id);
           return;
         }
       }
@@ -158,6 +158,16 @@ export class LineaExportComponent implements AfterViewInit {
       block: "nearest",
       behavior: "smooth",
     });
+  }
+
+  /** Toggles a station picked via the search field and, if it was added, jumps to it on the map. */
+  selectFromSearch(id: string): void {
+    this.toggleStation(id);
+    if (!this.selectedIds.includes(id)) return;
+    const station = this.stations.find((s) => s.id === id);
+    if (station) {
+      this.mapService.flyTo(station.geometry.coordinates[0], station.geometry.coordinates[1]);
+    }
   }
 
   toggleStation(id: string): void {

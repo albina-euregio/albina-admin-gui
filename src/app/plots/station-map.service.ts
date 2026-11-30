@@ -35,6 +35,12 @@ export class StationMapService implements OnDestroy {
     this.stations?.setStations(stations);
   }
 
+  /** Centers the map on the given coordinates, zooming in if currently zoomed out further. */
+  flyTo(lng: number, lat: number, minZoom = 11): void {
+    if (!this.map) return;
+    this.map.flyTo({ center: [lng, lat], zoom: Math.max(this.map.getZoom(), minZoom) });
+  }
+
   onStationClick(cb: (id: string) => void): void {
     this.stations?.onStationClick((id) => this.ngZone.run(() => cb(id)));
   }
