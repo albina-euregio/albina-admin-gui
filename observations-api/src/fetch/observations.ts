@@ -1,7 +1,5 @@
 import { ObservationDatabaseConnection } from "../db/database";
 import { type GenericObservation } from "../generic-observation";
-import { fetchLawisIncidents } from "./observations/lawis_incident";
-import { fetchLawisProfiles } from "./observations/lawis_profile";
 import { fetchLolaKronos } from "./observations/lola-kronos";
 import { fetchLwdKip } from "./observations/lwdkip";
 
@@ -9,7 +7,7 @@ export async function fetchAndInsert(startDate: Date, endDate: Date) {
   const connection = await ObservationDatabaseConnection.createConnection();
   try {
     const existing = await connection.selectObservations(startDate, endDate);
-    for await (const obs of fetchAll(startDate, endDate, existing)) {
+    for await (const obs of fetchAll(startDate, endDate)) {
       await connection.augmentAndInsertObservation(obs, existing);
     }
   } finally {
@@ -17,21 +15,7 @@ export async function fetchAndInsert(startDate: Date, endDate: Date) {
   }
 }
 
-async function* fetchAll(
-  startDate: Date,
-  endDate: Date,
-  existing: GenericObservation[],
-): AsyncGenerator<GenericObservation, void, unknown> {
-  try {
-    yield* fetchLawisIncidents(startDate, endDate, existing);
-  } catch (e) {
-    console.warn("Failed to fetch lawis incidents", e);
-  }
-  try {
-    yield* fetchLawisProfiles(startDate, endDate, existing);
-  } catch (e) {
-    console.warn("Failed to fetch lawis profiles", e);
-  }
+async function* fetchAll(startDate: Date, endDate: Date): AsyncGenerator<GenericObservation, void, unknown> {
   try {
     yield* fetchLolaKronos(startDate, endDate);
   } catch (e) {
