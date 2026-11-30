@@ -20,6 +20,36 @@ import { BlogService } from "../providers/blog-service/blog.service";
 import { PlotsService } from "./plots.service";
 import { StationMapService } from "./station-map.service";
 
+interface ParameterFilter {
+  key: string;
+  label: string;
+  /** Listing properties of which at least one must hold a measured value */
+  parameters: string[];
+}
+
+const PARAMETER_FILTERS: ParameterFilter[] = [
+  { key: "HS", label: "lineaexport.parameter.snowHeight", parameters: ["HS", "HSD_6", "HSD_24", "HSD_48", "HSD_72"] },
+  {
+    key: "PSUM",
+    label: "lineaexport.parameter.precipitation",
+    parameters: ["PSUM_6", "PSUM_24", "PSUM_48", "PSUM_72"],
+  },
+  { key: "TA", label: "lineaexport.parameter.temperature", parameters: ["TA", "TA_MAX", "TA_MIN"] },
+  { key: "TSS", label: "lineaexport.parameter.snowSurfaceTemperature", parameters: ["TSS"] },
+  { key: "RH", label: "lineaexport.parameter.humidity", parameters: ["RH"] },
+  { key: "VW", label: "lineaexport.parameter.wind", parameters: ["VW", "VW_MAX", "DW"] },
+  { key: "ISWR", label: "lineaexport.parameter.radiation", parameters: ["ISWR", "RSWR", "ILWR", "OLWR"] },
+  { key: "P", label: "lineaexport.parameter.pressure", parameters: ["P"] },
+];
+
+function hasMeasuredValue(station: Feature, parameter: string): boolean {
+  const value = (station.properties as unknown as Record<string, unknown>)[parameter];
+  if (value === null || value === undefined) return false;
+  // valibot wraps measured values in unit quantities ({ value, unit }); the value may be undefined
+  const number = typeof value === "object" ? (value as { value?: unknown }).value : value;
+  return typeof number === "number" && !Number.isNaN(number);
+}
+
 @Component({
   selector: "app-linea-export",
   standalone: true,
@@ -41,6 +71,11 @@ export class LineaExportComponent implements AfterViewInit {
   readonly stationsMap = viewChild<ElementRef<HTMLDivElement>>("stationsMap");
   readonly stations: Feature[] = [];
 
+  readonly parameterFilters = PARAMETER_FILTERS;
+  activeParameterFilters = new Set<string>();
+  /** Stations matching all active parameter filters */
+  visibleStations: Feature[] = [];
+
   filteredStations: Feature[] = [];
   searchTerm = "";
   showDropdown = false;
@@ -55,6 +90,24 @@ export class LineaExportComponent implements AfterViewInit {
   async load() {
     const stations = await this.graphicsService.loadLineaStations();
     this.stations.push(...stations);
+    this.applyParameterFilters();
+  }
+
+  toggleParameterFilter(key: string): void {
+    if (this.activeParameterFilters.has(key)) {
+      this.activeParameterFilters.delete(key);
+    } else {
+      this.activeParameterFilters.add(key);
+    }
+    this.applyParameterFilters();
+  }
+
+  private applyParameterFilters(): void {
+    const active = this.parameterFilters.filter((f) => this.activeParameterFilters.has(f.key));
+    this.visibleStations = this.stations.filter((s) =>
+      active.every((f) => f.parameters.some((p) => hasMeasuredValue(s, p))),
+    );
+    this.filteredStations = [...this.visibleStations];
     this.renderStations();
   }
 
@@ -62,16 +115,20 @@ export class LineaExportComponent implements AfterViewInit {
     const style = getComputedStyle(document.documentElement);
     const success = style.getPropertyValue("--bs-success");
     const subtle = style.getPropertyValue("--bs-primary-bg-subtle");
+    // selected stations stay visible even if they do not match the parameter filters
+    const visible = new Set(this.visibleStations.map((s) => s.id));
     this.mapService.setStations(
-      this.stations.map((s): StationPoint => ({
-        id: s.id,
-        lng: s.geometry.coordinates[0],
-        lat: s.geometry.coordinates[1],
-        radius: 8,
-        fillColor: this.selectedIds.includes(s.id) ? success : subtle,
-        strokeColor: "black",
-        tooltip: s.properties.name || s.id,
-      })),
+      this.stations
+        .filter((s) => visible.has(s.id) || this.selectedIds.includes(s.id))
+        .map((s): StationPoint => ({
+          id: s.id,
+          lng: s.geometry.coordinates[0],
+          lat: s.geometry.coordinates[1],
+          radius: 8,
+          fillColor: this.selectedIds.includes(s.id) ? success : subtle,
+          strokeColor: "black",
+          tooltip: s.properties.name || s.id,
+        })),
     );
   }
 
@@ -128,15 +185,15 @@ export class LineaExportComponent implements AfterViewInit {
       const value = (event.target as HTMLInputElement).value.toLowerCase().trim();
       this.searchTerm = value;
       if (!value) {
-        this.filteredStations = [...this.stations];
+        this.filteredStations = [...this.visibleStations];
       } else {
-        this.filteredStations = this.stations.filter(
+        this.filteredStations = this.visibleStations.filter(
           (s) =>
             s.id?.toLowerCase().includes(value) ||
             s.properties.shortName?.toLowerCase().includes(value) ||
             s.properties.name?.toLowerCase().includes(value),
         );
-        const exact = this.stations.find(
+        const exact = this.visibleStations.find(
           (s) => s.id?.toLowerCase() === this.searchTerm || s.properties.shortName?.toLowerCase() === this.searchTerm,
         );
 
@@ -177,7 +234,7 @@ export class LineaExportComponent implements AfterViewInit {
       this.addStation(id);
     }
     this.searchTerm = "";
-    this.filteredStations = [...this.stations];
+    this.filteredStations = [...this.visibleStations];
   }
 
   // Add a station

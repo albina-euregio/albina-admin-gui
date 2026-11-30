@@ -1626,7 +1626,18 @@
   },
   "lineaexport": {
     "searchfieldplaceholder": "Search stations...",
-    "hint": "Press Enter to add"
+    "hint": "Press Enter to add",
+    "filterLabel": "Only stations with:",
+    "parameter": {
+      "snowHeight": "Snow height",
+      "precipitation": "Precipitation",
+      "temperature": "Air temperature",
+      "snowSurfaceTemperature": "Snow surface temperature",
+      "humidity": "Humidity",
+      "wind": "Wind",
+      "radiation": "Radiation",
+      "pressure": "Air pressure"
+    }
   },
   "zodForm": {
     "valid": "Valid",

@@ -3,6 +3,14 @@
   font-family: Helvetica, sans-serif;
 }
 
+.parameter-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
 .station-map {
   margin-top: 10px;
   margin-bottom: 10px;

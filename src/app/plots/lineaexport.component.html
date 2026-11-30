@@ -35,6 +35,26 @@
   <div class="hint">{{ "lineaexport.hint" | translate }} {{ filteredStations[0].properties.name }}</div>
 }
 
+<div class="parameter-filter">
+  <span>{{ "lineaexport.filterLabel" | translate }}</span>
+  @for (filter of parameterFilters; track filter.key) {
+    <input
+      type="checkbox"
+      class="btn-check"
+      autocomplete="off"
+      [id]="'linea-parameter-filter-' + filter.key"
+      [checked]="activeParameterFilters.has(filter.key)"
+      (change)="toggleParameterFilter(filter.key)"
+    />
+    <label class="btn btn-sm btn-outline-primary" [for]="'linea-parameter-filter-' + filter.key">
+      {{ filter.label | translate }}
+    </label>
+  }
+  @if (activeParameterFilters.size > 0) {
+    <span class="text-muted">{{ visibleStations.length }} / {{ stations.length }}</span>
+  }
+</div>
+
 <div height="300px" style="height: 300px; width: 100%; margin-top: 0px">
   <div class="station-map create-bulletin__map" id="stationsMap" #stationsMap></div>
 </div>
