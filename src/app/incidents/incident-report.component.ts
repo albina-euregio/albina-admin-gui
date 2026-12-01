@@ -193,6 +193,7 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
     reportStatus = this.incidentReport().reportStatus,
   ): boolean {
     const isForecaster = this.authenticationService.isCurrentUserInRole("FORECASTER");
+    const isForeman = this.authenticationService.isCurrentUserInRole("FOREMAN");
     // Publishing changes what is publicly visible, which only forecasters and admins may do.
     const canPublish = this.incidentService.canPublish();
     const inReview = reportStatus === "InReview" || reportStatus === "Verified";
@@ -213,7 +214,7 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
       case "VIEW_ANALYSIS":
         return isForecaster;
       case "DELETE":
-        return isForecaster || inReview;
+        return isForecaster || isForeman;
     }
   }
 
