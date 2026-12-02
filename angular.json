@@ -75,6 +75,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "defaultConfiguration": "development",
           "options": {
             "buildTarget": "albina-admin-gui:build",
             "proxyConfig": "proxy.conf.json"
