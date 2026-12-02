@@ -6,6 +6,7 @@ import {
   input,
   OnInit,
   output,
+  signal,
   TemplateRef,
   viewChild,
   ChangeDetectionStrategy,
@@ -34,7 +35,7 @@ import { CopyService } from "../providers/copy-service/copy.service";
 import { RegionsService } from "../providers/regions-service/regions.service";
 import type { UndoOrRedo } from "../providers/undo-redo-service/undo-redo.service";
 import { NgxMousetrapDirective } from "../shared/mousetrap-directive";
-import { AvalanchePhotoComponent } from "./avalanche-photo.component";
+import { AvalanchePhotoComponent, getDroppedImageFiles, isImageFileDrag } from "./avalanche-photo.component";
 import { AvalancheProblemComponent } from "./avalanche-problem.component";
 import { BulletinTextComponent } from "./bulletin-text.component";
 
@@ -98,6 +99,13 @@ export class AvalancheBulletinComponent implements OnInit {
 
   public strategicMindsetModalRef: BsModalRef;
   readonly strategicMindsetTemplate = viewChild<TemplateRef<unknown>>("strategicMindsetTemplate");
+
+  readonly avalanchePhotoComponent = viewChild(AvalanchePhotoComponent);
+  /** Whether an image is dragged over the photos section (but not over an existing photo entry). */
+  readonly photosSectionDragOver = signal(false);
+  /** Whether an image is dragged anywhere over the page, to show where it can be dropped. */
+  readonly imageDragInProgress = signal(false);
+  private imageDragEndTimeout: ReturnType<typeof setTimeout> | undefined;
 
   public config = {
     animated: false,
@@ -408,6 +416,77 @@ export class AvalancheBulletinComponent implements OnInit {
     this.bulletin().photos.push(newPhoto);
     this.accordionOpen.photos = true;
     this.updateBulletinOnServer();
+    return newPhoto;
+  }
+
+  canDropPhotos(): boolean {
+    return !this.disabled() && this.isCreator(this.bulletin());
+  }
+
+  /**
+   * `dragover` fires continuously (every few ms) while dragging over the page, so the drag is considered
+   * over once it stops firing. This is more reliable than counting `dragenter`/`dragleave`, which
+   * gets out of sync for files dragged in from outside the browser.
+   */
+  @HostListener("document:dragover", ["$event"])
+  onDocumentDragOver(event: DragEvent) {
+    if (!this.canDropPhotos() || !isImageFileDrag(event)) {
+      return;
+    }
+    this.imageDragInProgress.set(true);
+    clearTimeout(this.imageDragEndTimeout);
+    this.imageDragEndTimeout = setTimeout(() => this.imageDragInProgress.set(false), 200);
+  }
+
+  @HostListener("document:drop")
+  onDocumentDrop() {
+    clearTimeout(this.imageDragEndTimeout);
+    this.imageDragInProgress.set(false);
+  }
+
+  onPhotosSectionDragOver(event: DragEvent) {
+    // defaultPrevented: an existing photo entry (AvalanchePhotoComponent) already handles the drag
+    if (event.defaultPrevented || !this.canDropPhotos() || !isImageFileDrag(event)) {
+      this.photosSectionDragOver.set(false);
+      return;
+    }
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    this.photosSectionDragOver.set(true);
+  }
+
+  onPhotosSectionDragLeave(event: DragEvent) {
+    // dragleave also fires when moving onto a child element of the section
+    const target = event.currentTarget as HTMLElement;
+    if (!target.contains(event.relatedTarget as Node)) {
+      this.photosSectionDragOver.set(false);
+    }
+  }
+
+  onPhotosSectionDrop(event: DragEvent) {
+    this.photosSectionDragOver.set(false);
+    if (event.defaultPrevented || !this.canDropPhotos()) {
+      return;
+    }
+    event.preventDefault();
+    this.addPhotosFromFiles(getDroppedImageFiles(event));
+  }
+
+  onPhotosDropAreaFilesSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []).filter((file) => file.type.startsWith("image/"));
+    input.value = "";
+    if (this.canDropPhotos()) {
+      this.addPhotosFromFiles(files);
+    }
+  }
+
+  /** Creates a new photo entry for each file and uploads it. */
+  private addPhotosFromFiles(files: File[]) {
+    for (const file of files) {
+      const photo = this.createAvalanchePhoto();
+      this.avalanchePhotoComponent().uploadPhoto(photo, file);
+    }
   }
 
   getRegionNames(bulletin): string {

@@ -36,6 +36,6 @@
     >
       <i class="ph" [class.ph-upload]="!uploading()" [class.ph-spinner]="uploading()"></i>
     </button>
-    <input #photoFileInput type="file" accept="image/*" class="d-none" (change)="uploadAvalanchePhoto($event)" />
+    <input #photoFileInput type="file" accept="image/*" class="d-none" (change)="onPhotoFileSelected($event)" />
   }
 </div>
