@@ -31,8 +31,8 @@
           [class.text-info-emphasis]="incidentReport().reportStatus === 'InReview'"
           [class.bg-success-subtle]="incidentReport().reportStatus === 'Verified'"
           [class.text-success-emphasis]="incidentReport().reportStatus === 'Verified'"
-          [(ngModel)]="incidentReport().reportStatus"
-          (ngModelChange)="onReportStatusChange()"
+          [ngModel]="incidentReport().reportStatus"
+          (ngModelChange)="onReportStatusChange($event)"
         >
           <option value="Draft">{{ "reportStatus.Draft" | translate }}</option>
           <option value="Incomplete" [disabled]="!isReportValid()">{{ "reportStatus.Incomplete" | translate }}</option>
@@ -46,7 +46,7 @@
         @if (userCan("PUBLISH")) {
           <button
             class="btn btn-sm btn-success d-flex align-items-center gap-1 text-nowrap d-print-none"
-            [disabled]="locked"
+            [disabled]="actionsLocked"
             (click)="publishIncident('incidentReportUI.publishIncidentConfirm')"
           >
             {{ "incidentReportUI.publishIncident" | translate }}
@@ -55,7 +55,7 @@
         @if (userCan("REPUBLISH")) {
           <button
             class="btn btn-sm btn-success d-flex align-items-center gap-1 text-nowrap d-print-none"
-            [disabled]="locked"
+            [disabled]="actionsLocked"
             (click)="publishIncident('incidentReportUI.republishIncidentConfirm')"
           >
             {{ "incidentReportUI.republishIncident" | translate }}
@@ -129,6 +129,13 @@
       </div>
     </div>
   </div>
+
+  @if (!readOnly && isHandedOver()) {
+    <div class="alert alert-info d-flex align-items-center gap-2 py-2 d-print-none" role="status">
+      <i class="ph ph-lock"></i>
+      {{ "incidentReportUI.handedOver" | translate }}
+    </div>
+  }
 
   @if (!readOnly && forbiddenReason) {
     <div class="alert alert-warning d-flex align-items-center gap-2 py-2 d-print-none" role="status">

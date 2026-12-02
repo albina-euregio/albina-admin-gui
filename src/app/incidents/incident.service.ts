@@ -128,10 +128,18 @@ export class IncidentService {
   }
 
   /**
-   * Whether the user may publish, republish and unpublish incidents; the same rule as for
-   * publishing bulletins.
+   * Whether the user may publish, republish and unpublish incidents. FOREMAN may publish in every
+   * status but unpublish only as long as the incident is not verified, see {@link mayHandleVerified}.
    */
   canPublish(): boolean {
+    return this.authenticationService.isCurrentUserInRole("ADMIN", "FORECASTER", "FOREMAN");
+  }
+
+  /**
+   * Whether the user may still edit, unpublish, delete and change the status of incidents once they
+   * are verified. Verifying an incident hands it over from a FOREMAN to the forecasters.
+   */
+  mayHandleVerified(): boolean {
     return this.authenticationService.isCurrentUserInRole("ADMIN", "FORECASTER");
   }
 

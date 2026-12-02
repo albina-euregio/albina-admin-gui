@@ -95,9 +95,14 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
    */
   forbiddenReason: string | null = null;
 
-  /** Whether editing the report is disabled, by the input or by a refused save. */
-  get locked(): boolean {
+  /** Whether all actions on the report are disabled, by the input or by a refused save. */
+  get actionsLocked(): boolean {
     return this.disabled() || !!this.forbiddenReason;
+  }
+
+  /** Whether editing the report is disabled, as {@link actionsLocked} or because it is verified. */
+  get locked(): boolean {
+    return this.actionsLocked || this.isHandedOver();
   }
 
   /** Shows why a request failed, with the server's explanation if it refused the request. */
@@ -178,6 +183,15 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Whether the report is verified and therefore no longer the responsibility of a user who may not
+   * handle verified reports (e.g. FOREMAN): such users may then neither edit, unpublish nor delete
+   * it, nor change its status. Publishing remains possible.
+   */
+  isHandedOver(reportStatus = this.incidentReport().reportStatus): boolean {
+    return reportStatus === "Verified" && !this.incidentService.mayHandleVerified();
+  }
+
+  /**
    * Whether the current user may perform a report action, combining role and report status.
    */
   userCan(
@@ -193,9 +207,9 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
     reportStatus = this.incidentReport().reportStatus,
   ): boolean {
     const isForecaster = this.authenticationService.isCurrentUserInRole("FORECASTER");
-    // Publishing changes what is publicly visible, which only forecasters and admins may do.
+    const mayChange = this.incidentService.mayChange() && !this.isHandedOver(reportStatus);
+    // Publishing is possible in every status, even once verified.
     const canPublish = this.incidentService.canPublish();
-    const inReview = reportStatus === "InReview" || reportStatus === "Verified";
     const isPublished = !!this.incidentReport().publishedAt;
     switch (op) {
       case "PUBLISH":
@@ -203,18 +217,17 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
       case "REPUBLISH":
         return canPublish && reportStatus !== "Draft" && this.isReportValid() && isPublished;
       case "UNPUBLISH":
-        return canPublish && isPublished;
+        return canPublish && mayChange && isPublished;
       case "CHANGE_STATUS":
-        return isForecaster || !inReview;
+        return mayChange;
       case "CHANGE_STATUS_TO_REVIEW":
-        return isForecaster;
+        return mayChange;
       case "CHANGE_STATUS_TO_VERIFIED":
         return isForecaster;
       case "VIEW_ANALYSIS":
         return isForecaster;
       case "DELETE":
-        // The server refuses FOREMAN deletes of published incidents; reports in review are left to forecasters.
-        return canPublish || (this.incidentService.mayChange() && !inReview && !isPublished);
+        return mayChange;
     }
   }
 
@@ -490,10 +503,11 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
     this.stagedPreviewUrls.forEach(async (url) => URL.revokeObjectURL(await url));
   }
 
-  onReportStatusChange() {
+  onReportStatusChange(reportStatus: IncidentReport["reportStatus"]) {
     const currentAuthor = this.authenticationService.getCurrentAuthor();
     this.incidentReport.set({
       ...this.incidentReport(),
+      reportStatus,
       author: currentAuthor?.email ?? this.incidentReport().author,
       authorAffiliation: currentAuthor?.organization ?? this.incidentReport().authorAffiliation,
     });
@@ -640,7 +654,7 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
   }
 
   async publishIncident(confirmMessageKey: string) {
-    if (!this.userCan("PUBLISH") && !this.userCan("REPUBLISH")) return;
+    if ((!this.userCan("PUBLISH") && !this.userCan("REPUBLISH")) || this.actionsLocked) return;
     if (!confirm(this.translateService.instant(confirmMessageKey))) return;
     const publicReport = IncidentModels.toPublicIncidentReport(this.incidentReport());
     console.info("Publishing report", publicReport);
