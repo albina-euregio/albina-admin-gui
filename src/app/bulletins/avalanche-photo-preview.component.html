@@ -1,4 +1,17 @@
 <div class="avalanche-photo-preview">
+  @if (photo().url) {
+    <button
+      type="button"
+      class="avalanche-photo-preview__thumbnail"
+      (click)="openEnlarged($event, enlargedDialog)"
+      title="{{ photo().url }}"
+    >
+      <img [src]="photo().url" alt="" loading="lazy" />
+    </button>
+    <dialog #enlargedDialog class="avalanche-photo-preview__dialog" (click)="closeEnlarged($event, enlargedDialog)">
+      <img [src]="photo().url" alt="" />
+    </dialog>
+  }
   <span class="text-truncate flex-grow-1 font-xs ms-1">
     <a [href]="photo().url" target="_blank" rel="noopener"> <i class="ph ph-image"></i> {{ photo().url }} </a>
   </span>

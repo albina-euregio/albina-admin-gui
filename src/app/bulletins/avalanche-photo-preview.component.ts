@@ -24,6 +24,17 @@ export class AvalanchePhotoPreviewComponent {
   readonly deleteAvalanchePhotoEvent = output<void>();
   readonly photoFileSelectedEvent = output<File>();
 
+  openEnlarged(event: Event, dialog: HTMLDialogElement) {
+    event.stopPropagation();
+    dialog.showModal();
+  }
+
+  closeEnlarged(event: Event, dialog: HTMLDialogElement) {
+    // the dialog lives inside the accordion heading: don't toggle the accordion
+    event.stopPropagation();
+    dialog.close();
+  }
+
   deleteAvalanchePhoto(event: Event) {
     event.stopPropagation();
     this.deleteAvalanchePhotoEvent.emit();

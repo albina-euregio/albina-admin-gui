@@ -245,6 +245,41 @@ app-avalanche-photo-preview {
   align-items: center;
 }
 
+.avalanche-photo-preview__thumbnail {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--bs-border-color, #ccc);
+  background: none;
+  cursor: zoom-in;
+  line-height: 0;
+
+  img {
+    height: $space-8;
+    width: $space-8;
+    object-fit: cover;
+  }
+}
+
+.avalanche-photo-preview__dialog {
+  padding: 0;
+  border: none;
+  max-width: 90vw;
+  max-height: 90vh;
+  background: none;
+  cursor: zoom-out;
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  img {
+    display: block;
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+  }
+}
+
 .avalanche-problem__preview {
   justify-content: space-between;
   width: 100%;
