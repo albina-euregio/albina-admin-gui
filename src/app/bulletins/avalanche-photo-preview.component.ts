@@ -23,6 +23,8 @@ export class AvalanchePhotoPreviewComponent {
   readonly deleteAvalanchePhotoEvent = output<void>();
   readonly uploadAvalanchePhotoEvent = output<void>();
   readonly uploading = signal(false);
+  /** Shown in the header until the next upload attempt. */
+  readonly uploadFailed = signal(false);
 
   deleteAvalanchePhoto(event: Event) {
     event.stopPropagation();
@@ -36,6 +38,7 @@ export class AvalanchePhotoPreviewComponent {
     if (!file) {
       return;
     }
+    this.uploadFailed.set(false);
     this.uploading.set(true);
     this.bulletinsService
       .uploadPhoto(file)
@@ -45,7 +48,10 @@ export class AvalanchePhotoPreviewComponent {
           this.photo().url = uploaded.url;
           this.uploadAvalanchePhotoEvent.emit();
         },
-        error: (error) => console.error("Failed to upload avalanche photo", error),
+        error: (error) => {
+          console.error("Failed to upload avalanche photo", error);
+          this.uploadFailed.set(true);
+        },
       });
   }
 }

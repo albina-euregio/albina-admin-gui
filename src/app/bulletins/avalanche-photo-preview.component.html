@@ -2,6 +2,11 @@
   <span class="text-truncate flex-grow-1 font-xs ms-1">
     <a [href]="photo().url" target="_blank" rel="noopener"> <i class="ph ph-image"></i> {{ photo().url }} </a>
   </span>
+  @if (uploadFailed()) {
+    <span class="font-s text-nowrap text-danger" role="alert">
+      <i class="ph ph-warning"></i> {{ "bulletins.create.photos.uploadError" | translate }}
+    </span>
+  }
   @if (photo().microRegionId) {
     <span class="font-s text-nowrap">
       <i class="ph ph-map-trifold"></i> {{ regionsService.getRegionName(photo().microRegionId) }}
