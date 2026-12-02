@@ -3,10 +3,12 @@ import { FormsModule } from "@angular/forms";
 import { BulletinsService } from "app/providers/bulletins-service/bulletins.service";
 import { RegionsService } from "app/providers/regions-service/regions.service";
 import { AccordionModule } from "ngx-bootstrap/accordion";
+import { from, switchMap } from "rxjs";
 
 import { BulletinPhotoModel } from "../models/bulletin-photo.model";
 import { BulletinModel } from "../models/bulletin.model";
 import { AvalanchePhotoDetailComponent } from "./avalanche-photo-detail.component";
+import { prefillPhotoFromFile } from "./avalanche-photo-filename";
 import { AvalanchePhotoPreviewComponent } from "./avalanche-photo-preview.component";
 
 type PhotoUploadState = "uploading" | "failed";
@@ -57,17 +59,24 @@ export class AvalanchePhotoComponent {
       return;
     }
     this.setUploadState(photo, "uploading");
-    this.bulletinsService.uploadPhoto(file).subscribe({
-      next: (uploaded) => {
-        this.setUploadState(photo, undefined);
-        photo.url = uploaded.url;
-        this.updateBulletinOnServer.emit();
-      },
-      error: (error) => {
-        console.error("Failed to upload avalanche photo", error);
-        this.setUploadState(photo, "failed");
-      },
+    const prefill = prefillPhotoFromFile(photo, file, {
+      selectable: this.bulletin().getAllRegions(),
+      names: [this.regionsService.getRegionNames("de"), this.regionsService.getRegionNames()],
     });
+    // the prefilled fields are saved together with the uploaded photo's URL
+    from(prefill)
+      .pipe(switchMap(() => this.bulletinsService.uploadPhoto(file)))
+      .subscribe({
+        next: (uploaded) => {
+          this.setUploadState(photo, undefined);
+          photo.url = uploaded.url;
+          this.updateBulletinOnServer.emit();
+        },
+        error: (error) => {
+          console.error("Failed to upload avalanche photo", error);
+          this.setUploadState(photo, "failed");
+        },
+      });
   }
 
   private setUploadState(photo: BulletinPhotoModel, state: PhotoUploadState | undefined) {

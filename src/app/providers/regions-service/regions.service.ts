@@ -66,8 +66,8 @@ export class RegionsService {
     };
   }
 
-  getRegionNames(): typeof regionsNamesDe {
-    switch (this.translateService.getCurrentLang()) {
+  getRegionNames(lang = this.translateService.getCurrentLang()): typeof regionsNamesDe {
+    switch (lang) {
       case "de":
         return regionsNamesDe;
       case "it":
