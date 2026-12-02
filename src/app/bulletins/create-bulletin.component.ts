@@ -168,6 +168,7 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
   readonly avalancheProblemErrorTemplate = viewChild<TemplateRef<unknown>>("avalancheProblemErrorTemplate");
 
   public copyRegionModalRef: BsModalRef;
+  private copyRegionModalHideSubscription: Subscription;
   readonly copyRegionTemplate = viewChild<TemplateRef<unknown>>("copyRegionTemplate");
 
   public submitBulletinsModalRef: BsModalRef;
@@ -2030,7 +2031,7 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
   eventCopyBulletin(bulletin: BulletinModel) {
     this.copyBulletin(bulletin);
     this.copyRegionModalRef = this.modalService.show(this.copyRegionTemplate(), this.config);
-    this.copyRegionModalRef.onHide.subscribe(() => {
+    this.copyRegionModalHideSubscription = this.copyRegionModalRef.onHide.subscribe(() => {
       if (this.copyService.isCopyBulletin()) {
         this.copyService.resetCopyBulletin();
       }
@@ -2043,6 +2044,8 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
   }
 
   copyRegionModalConfirm(date: [Date, Date]): void {
+    // onHide fires asynchronously and would discard the copy before the target date has loaded
+    this.copyRegionModalHideSubscription.unsubscribe();
     this.copyRegionModalRef.hide();
     if (this.bulletinsService.sourceDates.activeValidFrom.getTime() === date[0].getTime()) {
       if (this.copyService.isCopyBulletin()) {
