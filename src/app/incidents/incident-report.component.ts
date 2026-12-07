@@ -453,8 +453,9 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
 
   private saveIncident(data: string): Observable<unknown> {
     if (data === this.lastSavedData) return EMPTY;
-    // The server would refuse the save.
-    if (this.readOnly || this.forbiddenReason) return EMPTY;
+    // The server would refuse the save. For a handed-over report this happens after publishing it,
+    // which sets publishedAt/publicData locally; a refused save would then lock all actions.
+    if (this.readOnly || this.forbiddenReason || this.isHandedOver()) return EMPTY;
     // A report with missing required fields must not be persisted; it stays a
     // local draft until completed. Validity is re-checked on the next change.
     if (!this.isReportValid()) {
