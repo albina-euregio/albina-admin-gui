@@ -5,6 +5,10 @@ and returns whether the field should be shown. Authored per-schema (and type-che
 against that schema's inferred type) via the `withShowIf` helper. */
 export type ShowIf = (model: Record<string, unknown>) => boolean;
 
+/** Returns the enum options to hide given the sibling field values (the parsed model).
+Authored per-schema via the `withHiddenOptions` helper. */
+export type HiddenOptions = (model: Record<string, unknown>) => readonly string[];
+
 export interface WidgetType {
   /** CSS classes applied to the field wrapper (e.g. Bootstrap grid `col-6`, background helpers). */
   class?: string;
@@ -18,6 +22,8 @@ export interface WidgetType {
   helpI18n?: string;
   /** Predicate controlling whether the field is shown; build via the `withShowIf` helper. */
   showIf?: ShowIf;
+  /** Enum options hidden depending on sibling fields; build via the `withHiddenOptions` helper. */
+  hiddenOptions?: HiddenOptions;
   /** Phosphor icon class rendered before the field label. */
   icon?: `ph ph-${string}`;
   /** Marks the field as most-relevant (intended for a "most relevant" edit/preview view). */
