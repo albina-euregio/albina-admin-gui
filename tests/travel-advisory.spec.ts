@@ -10,7 +10,9 @@ const travelAdvisoryFields = ["travelAdvisoryHighlights", "travelAdvisoryComment
 /** Patches the Tyrol region configuration of the login response to use textcat or free text for the travel advisory. */
 async function routeTravelAdvisoryMode(page: Page, mode: "textcat" | "editable") {
   await page.route(/\/api\/authentication$/, async (route) => {
-    if (route.request().method() !== "POST") return route.continue();
+    // skip the login to external servers (e.g. AINEVA), which might still be in flight when the test ends
+    const isOwnLogin = route.request().postDataJSON()?.username === process.env.PLAYWRIGHT_USER;
+    if (route.request().method() !== "POST" || !isOwnLogin) return route.continue();
     const response = await route.fetch();
     const json = await response.json();
     for (const region of json.regions ?? []) {
