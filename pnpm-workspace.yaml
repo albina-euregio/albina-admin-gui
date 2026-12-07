@@ -5,8 +5,8 @@ allowBuilds:
   msgpackr-extract: false
 
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
-  vite-plus: 1.4.0
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.1
+  vite-plus: 1.5.1
 
 minimumReleaseAgeExclude:
   - "@albina-euregio/*"
@@ -36,6 +36,11 @@ minimumReleaseAgeExclude:
   - ngx-bootstrap@21.2.1
 
 overrides:
+  "@babel/core@>=7.0.0 <7.29.6": ^7.29.6
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  immutable@>=5.0.0 <5.1.8: ^5.1.8
+  minimatch@>=11.0.0 <11.0.10: ^11.0.10
+  ws@>=8.0.0 <8.23.0: ^8.23.0
   fast-uri@>=3.0.0 <3.1.7: ^3.1.7
   js-yaml@>=4.0.0 <4.3.0: ^4.3.0
   js-yaml@>=4.0.0 <4.3.1: ^4.3.1
