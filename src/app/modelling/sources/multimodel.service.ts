@@ -38,12 +38,14 @@ export class MultimodelSourceService {
     // 2025-01-24 20:11Z 2025-01-24-12UTC_snowgrid_C-LAEF_EPS_4800087_HN.png
     // 2025-01-25 08:11Z 2025-01-25-00UTC_snowgrid_C-LAEF_EPS_4800087_HN.png
     // 2025-01-25 20:11Z 2025-01-25-12UTC_snowgrid_C-LAEF_EPS_4800087_HN.png
-    const now = new Date();
-    if (now.getUTCHours() < 8 || (now.getUTCHours() === 8 && now.getUTCMinutes() < 15)) {
-      // use previous day before 08:15 UTC
-      now.setDate(now.getDate() - 1);
-    }
-    const date = formatDate(now, "yyyy-MM-dd", "en-US");
+    const latestRun = (hours: number[]) => {
+      // runs are available ~8h15m after their UTC init time
+      const available = new Date(Date.now() - (8 * 60 + 15) * 60 * 1000);
+      const run = String(hours.filter((h) => h <= available.getUTCHours()).at(-1)).padStart(2, "0");
+      return `${formatDate(available, "yyyy-MM-dd", "en-US", "UTC")}-${run}UTC`;
+    };
+    const ecmwfRun = latestRun([0, 12]);
+    const claefRun = latestRun([0, 12]);
     return from(initAugmentRegion()).pipe(
       last(),
       mergeMap(() =>
@@ -61,11 +63,11 @@ export class MultimodelSourceService {
                   $extraDialogRows: [
                     ...["HN", "HS"].map((type) => ({
                       label: `ECMWF ${type}`,
-                      url: `${this.URL}eps_ecmwf/${date}-00UTC_snowgrid_ECMWF_EPS_${id}_${type}.png`,
+                      url: `${this.URL}eps_ecmwf/${ecmwfRun}_snowgrid_ECMWF_EPS_${id}_${type}.png`,
                     })),
                     ...["HN", "HS"].map((type) => ({
                       label: `CLAEF ${type}`,
-                      url: `${this.URL}eps_claef/${date}-00UTC_snowgrid_C-LAEF_EPS_${id}_${type}.png`,
+                      url: `${this.URL}eps_claef/${claefRun}_snowgrid_C-LAEF_EPS_${id}_${type}.png`,
                     })),
                   ],
                   latitude: parseFloat(row.lat),
