@@ -80,7 +80,7 @@
   "aspect.W": "Zahod",
   "aspect.NW": "Severozahod",
   "tendency.label": "Obeti",
-  "tendency.progression.label": "",
+  "tendency.progression.label": "Razvoj nevarnosti plazov",
   "tendency.decreasing": "Obeti: Zmanjšana plazovne nevarnosti",
   "tendency.steady": "Obeti: Nespremenjena plazovna nevarnost",
   "tendency.increasing": "Obeti: Povečana plazovna nevarnost",
@@ -98,6 +98,6 @@
   "elevation.band": "Med {0} in {1}",
   "synopsis.label": "Vreme",
   "snowpack.label": "Snežna odeja",
-  "travelAdvisory.label": "",
+  "travelAdvisory.label": "Nasvet za gibanje po vzpetem svetu",
   "forecast.label": "Plazovna napoved"
 }

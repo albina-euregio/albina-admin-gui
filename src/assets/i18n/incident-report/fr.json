@@ -87,6 +87,7 @@
     "saveStateError": "Échec de l'enregistrement",
     "saveStateBlocked": "Non enregistré - champs obligatoires non renseignés",
     "forbidden": "",
+    "handedOver": "",
     "saveStateForbidden": "",
     "deleteIncidentError": "",
     "publishIncidentError": "",
@@ -333,7 +334,7 @@
     "partlyBuried": "Nombre=partiellement recouvertes de neige, tête recouverte, sinon partiellement recouvertes (= visiblement entièrement recouvertes), tête non recouverte",
     "numberInvolved": "Nombre=Personnes emportées seulement+Entièrement ensevelies+Partiellement ensevelies",
     "involvementsFatalitiesBurialsComment": "Ajouter toute information pertinente.",
-    "caught": "Indiquez si cette personne a été impliquée dans l'incident. Une personne est considérée comme impliquée si elle a été emportée par l'avalanche (qu'elle ait été ensevelie ou non), si elle a été ensevelie ou si elle a simplement été touchée par le nuage de neige.",
+    "caught": "",
     "fatalInjured": "Précisez si la personne a été tuée, si elle a été blessée ou non, quelle que soit la manière dont elle a été impliquée dans l'avalanche.",
     "burialDegree": "Indiquez le degré d'ensevelissement. Une personne est considérée comme entièrement ensevelie lorsque tout son corps est recouvert de neige. En cas d'ensevelissement partiel, il convient, dans la mesure du possible, de préciser si la tête était recouverte ou non ; ces options sont à privilégier. Si cette information n'est pas disponible, sélectionnez l'option « Ensevelie partiellement ».",
     "anonymousVictimIdentifier": "Cette désignation sert à identifier sans ambiguïté la personne concernée tout au long du rapport, sans utiliser son nom. Utilisez par exemple « Personne 1 », « Personne 2 », etc. ou, dans le cas d’un accident de motoneige, « Conducteur·trice 1 », « Conducteur·trice 2 ». Si cela s'avère utile, vous pouvez ajouter des précisions permettant de mieux distinguer les personnes, par exemple « survivant de sexe masculin », « survivante de sexe féminin » ou « décédé de sexe masculin ». Le cas échéant, vous pouvez également utiliser cette même désignation dans la description de l'incident.",
@@ -695,8 +696,8 @@
     "Controlled": "Contrôlé"
   },
   "caught": {
-    "Involved": "Impliquée",
-    "NotInvolved": "Pas impliquée",
+    "Involved": "",
+    "NotInvolved": "",
     "Unknown": "Inconnu"
   },
   "fatalInjured": {

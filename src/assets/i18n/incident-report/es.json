@@ -87,6 +87,7 @@
     "saveStateError": "Errror al guardar",
     "saveStateBlocked": "No guardado - faltan campos obligatorios",
     "forbidden": "",
+    "handedOver": "",
     "saveStateForbidden": "",
     "deleteIncidentError": "",
     "publishIncidentError": "",

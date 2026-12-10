@@ -87,6 +87,7 @@
     "saveStateError": "",
     "saveStateBlocked": "",
     "forbidden": "",
+    "handedOver": "",
     "saveStateForbidden": "",
     "deleteIncidentError": "",
     "publishIncidentError": "",
