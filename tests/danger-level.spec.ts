@@ -1316,7 +1316,7 @@ test.describe("in German", () => {
     await openDashboard(page, "&view=danger");
     await expect(panel(page).locator(".danger-level-panel-title")).toHaveText(["sehr schlecht", "schlecht", "mittel"]);
     await expect(panel(page).locator(".danger-level-rows")).toHaveText(
-      /^\s*viele\s*einige\s*wenige\s*\(nearly\) none\s*$/,
+      /^\s*viele\s*einige\s*wenige\s*\(fast\) keine\s*$/,
     );
     await expect(panel(page).locator(".danger-level-caption")).toHaveText("Lawinengröße");
     await expect(panel(page).locator(".danger-level-walk")).toHaveText(["→ schlecht", "→ mittel", "1 gering"]);
