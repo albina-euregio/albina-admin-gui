@@ -2,6 +2,42 @@
 
 <!-- Update using `pnpm changelog <TAG>` before creating new tag <TAG> with git. -->
 
+## [9.5.0] - 2026-12-10
+
+### 🚀 Features
+
+- _(incidents)_ Role FOREMAN may create, publish and delete incidents
+- _(incidents)_ Offer activities depending on the terrain type
+- _(scripts)_ Fetch FLOC (Atesmaps) observations into a snobs-like file
+- _(observations-api)_ Remove Lawis fetching (lawis.at is gone)
+
+### 🐛 Bug Fixes
+
+- _(create-bulletin)_ Keep copied region when copying to another day
+- _(modelling)_ Use latest 00/12 UTC run for multimodel
+
+### ⚙️ Miscellaneous Tasks
+
+- Update to Angular 22.3
+- _(i18n)_ Update translations
+
+## [9.4.2] - 2026-11-25
+
+### 🐛 Bug Fixes
+
+- _(bulletins)_ Stop publication status polling when leaving the bulletin editor
+- _(modelling)_ Use WMO station numbers for reduced C-LAEF meteograms
+
+### ⚙️ Miscellaneous Tasks
+
+- Update to linea 9.3.0, @eaws packages 9.3.1
+
+## [9.4.1] - 2026-11-24
+
+### ⚙️ Miscellaneous Tasks
+
+- _(i18n)_ Update translations
+
 ## [9.4.0] - 2026-11-23
 
 ### 🚀 Features
