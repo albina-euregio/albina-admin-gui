@@ -102,7 +102,7 @@
             <app-zod-display [zodType]="zodType" [value]="value()[key]" [valueI18n]="valueI18n" />
           }
         } @else if (inner.type === "enum") {
-          @let enumValues = Object.keys(inner.def.entries);
+          @let enumValues = visibleOptions(key, zodType, Object.keys(inner.def.entries));
           @if (widget?.widget === "slider") {
             <app-enum-slider
               [class]="zodUtil.zodCssClass(zodType, value()[key], '')"
@@ -148,7 +148,7 @@
             />
           }
         } @else if (inner.type === "array" && inner.def.element.type === "enum") {
-          @let enumValues = Object.keys(inner.def.element.def.entries);
+          @let enumValues = visibleOptions(key, zodType, Object.keys(inner.def.element.def.entries));
           @if (widget?.widget === "aspect") {
             <app-aspects
               [aspects]="$any(value()[key])"
@@ -191,7 +191,7 @@
           <app-enum-other
             [disabled]="disabled()"
             [multiple]="true"
-            [enumValues]="zodUtil.enumWithOtherValues(inner.def.element)"
+            [enumValues]="visibleOptions(key, zodType, zodUtil.enumWithOtherValues(inner.def.element))"
             [valueI18n]="valueI18n"
             [zodType]="zodType"
             [value]="value()[key]"
@@ -316,7 +316,7 @@
         } @else if (zodUtil.isEnumWithOther(inner)) {
           <app-enum-other
             [disabled]="disabled()"
-            [enumValues]="zodUtil.enumWithOtherValues(inner)"
+            [enumValues]="visibleOptions(key, zodType, zodUtil.enumWithOtherValues(inner))"
             [valueI18n]="valueI18n"
             [zodType]="zodType"
             [value]="value()[key]"

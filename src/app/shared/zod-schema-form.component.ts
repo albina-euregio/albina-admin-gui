@@ -162,6 +162,17 @@ export class ZodSchemaFormComponent<T extends z.ZodObject, V extends z.infer<T>>
     return showIf(this.value() ?? {});
   }
 
+  /** The enum options to offer for a field, without those hidden by its `hiddenOptions` rule (unless selected). */
+  visibleOptions(key: string, schema: z.ZodType, options: string[]): string[] {
+    const hiddenOptions = widgetRegistry.get(zodUtil.unwrap(schema))?.hiddenOptions;
+    if (!hiddenOptions) return options;
+    const hidden = hiddenOptions(this.value() ?? {});
+    if (!hidden.length) return options;
+    const current = this.value()?.[key];
+    const selected = Array.isArray(current) ? current : [current];
+    return options.filter((o) => !hidden.includes(o) || selected.includes(o));
+  }
+
   fieldAriaLabel(key: string, zodValue: z.ZodType): string {
     const override = this.widgetRegistry.get(zodUtil.unwrap(zodValue))?.labelI18n;
     if (override) return this.translateService.instant(override);

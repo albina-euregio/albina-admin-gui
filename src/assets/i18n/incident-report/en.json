@@ -334,7 +334,7 @@
     "partlyBuried": "Number=Partly Buried, Head Covered+Partly Buried, Head Uncovered",
     "numberInvolved": "Number=Caught Only+Fully Buried+Partly Buried",
     "involvementsFatalitiesBurialsComment": "Add any additional relevant details",
-    "caught": "Specify whether this individual was involved with the avalanche. Involved means being caught by the avalanche (whether buried or not), buried or dusted by the powder cloud.",
+    "caught": "Specify whether this individual was involved with the avalanche. Select 'Yes' if the individual was caught by the avalanche, regardless of whether they were buried, or if they were affected by the powder cloud.",
     "fatalInjured": "Indicate whether the person was fatally injured, injured, or uninjured, regardless of their involvement type.",
     "burialDegree": "Provide details about the degree of burial. A fully buried victim has all parts of their body submerged under the snow. If the victim was partly buried, try to find out whether their head was covered or uncovered and use these options preferentially. If you are unable to find out this detail, use the Partly Buried option.",
     "anonymousVictimIdentifier": "This is used to identify the victim throughout the report, without needing to use their name. For example, you might refer to Rider 1, Rider 2, etc when reporting on a snowmobile incident. You could add specific details if it helps keep track of which victim is which, e.g. Male survivor, Female survivor, Male decedant. If appropriate, you can use the same identifier when referencing this person in the Incident Description.",
@@ -696,8 +696,8 @@
     "Controlled": "Controlled"
   },
   "caught": {
-    "Involved": "Involved",
-    "NotInvolved": "Not Involved",
+    "Involved": "Yes",
+    "NotInvolved": "No",
     "Unknown": "Unknown"
   },
   "fatalInjured": {

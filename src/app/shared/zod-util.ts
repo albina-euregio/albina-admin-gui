@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 
 import { widgetRegistry } from "./zod-schema-form.widget-registry";
-import type { ShowIf, WidgetType } from "./zod-schema-form.widget-registry";
+import type { HiddenOptions, ShowIf, WidgetType } from "./zod-schema-form.widget-registry";
 
 // https://github.com/colinhacks/zod/issues/38#issuecomment-1938821172
 export interface ZSchemaInterface<T extends z.ZodRawShape, TObject = z.ZodObject<T>> {
@@ -90,6 +90,23 @@ export function withShowIf<T extends z.ZodObject>(
     const predicate = rules[field]!;
     const showIf: ShowIf = (model) => Boolean(predicate(model as z.output<T>));
     widgetRegistry.add(inner, { ...widgetRegistry.get(inner), showIf });
+  }
+  return schema;
+}
+
+// Attaches predicates that hide individual enum options depending on sibling fields (e.g. an
+// activity that does not fit the selected terrain). Each predicate receives the parsed model and
+// returns the option values to hide. The currently selected value is never hidden by the form,
+// so existing data stays visible and can be changed.
+export function withHiddenOptions<T extends z.ZodObject>(
+  schema: T,
+  rules: { [F in keyof z.output<T>]?: (model: z.output<T>) => readonly string[] },
+): T {
+  for (const field in rules) {
+    const inner = unwrap(schema.shape[field]);
+    const predicate = rules[field]!;
+    const hiddenOptions: HiddenOptions = (model) => predicate(model as z.output<T>);
+    widgetRegistry.add(inner, { ...widgetRegistry.get(inner), hiddenOptions });
   }
   return schema;
 }

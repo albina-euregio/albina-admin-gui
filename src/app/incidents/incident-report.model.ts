@@ -4,7 +4,7 @@ import { z } from "zod/v4";
 import * as Enums from "../enums/enums";
 import { LangTextsSchema, normalizeLangTextsNbsp } from "../models/text.model";
 import { widgetRegistry } from "../shared/zod-schema-form.widget-registry";
-import { enumWithOther, pickPublicFields, withShowIf } from "../shared/zod-util";
+import { enumWithOther, pickPublicFields, withHiddenOptions, withShowIf } from "../shared/zod-util";
 
 export const MetaInformationSchema = z.object({
   id: z.uuid().register(widgetRegistry, { widget: "none" }).nullish(),
@@ -175,6 +175,16 @@ withShowIf(GroupInformationSchema, {
   vehicleType: (m) => m.incidentActivity === "InsideVehicle",
   travelDirection: (m) =>
     m.typeOfControlledTerrain !== "IndoorInsideBuilding" && m.incidentActivity !== "InsideVehicle",
+});
+withHiddenOptions(GroupInformationSchema, {
+  // Skiing/snowboarding in free terrain is covered by "Freeriding" or "Touring";
+  // freeriding takes place in uncontrolled terrain.
+  incidentActivity: (m) =>
+    m.incidentTerrainType === "FreeTerrain"
+      ? ["SkiingSnowboarding"]
+      : m.incidentTerrainType === "ControlledTerrainOpen"
+        ? ["Freeriding"]
+        : [],
 });
 export type GroupInformation = z.infer<typeof GroupInformationSchema>;
 
