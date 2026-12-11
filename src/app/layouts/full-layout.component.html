@@ -229,7 +229,7 @@
               <hr class="dropdown-divider" />
             </li>
             <li>
-              @if (authenticationService.isCurrentUserInRole("FORECASTER")) {
+              @if (authenticationService.isCurrentUserInRole("FORECASTER", "FOREMAN")) {
                 <a class="dropdown-item" routerLinkActive="active" [routerLink]="['/statistics']">
                   <i class="ph ph-chart-line"></i>
                   {{ "menu.statistics" | translate }}
