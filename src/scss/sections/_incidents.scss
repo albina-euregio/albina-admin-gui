@@ -296,3 +296,8 @@
     }
   }
 }
+
+// Danger rating selection dialog (rendered by BsModalService outside .incident-report-container)
+.incident-danger-rating-modal app-danger-rating img {
+  width: 3rem;
+}

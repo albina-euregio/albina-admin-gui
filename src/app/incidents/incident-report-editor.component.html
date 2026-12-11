@@ -594,3 +594,76 @@
     />
   </div>
 }
+
+<ng-template #dangerRatingSelectionTemplate>
+  <div class="modal-header">
+    <h4 class="modal-title">{{ "incidentReportUI.selectDangerRating" | translate }}</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="chooseDangerRating(undefined)"></button>
+  </div>
+  <div class="modal-body">
+    <p>{{ "incidentReportUI.selectDangerRatingInfo" | translate }}</p>
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>{{ "incidentReport.dangerRating" | translate }}</th>
+          <th>{{ "elevation.title" | translate }}</th>
+          <th>{{ "incidentReport.aspects" | translate }}</th>
+          <th>{{ "incidentReportUI.validTimePeriod" | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (rating of dangerRatingChoices(); track $index) {
+          <tr role="button" (click)="chooseDangerRating(rating)">
+            <td><app-danger-rating [value]="rating.mainValue" /></td>
+            <td>
+              @if (rating.elevation?.lowerBound; as lowerBound) {
+                <div>{{ "elevation.low" | translate }} {{ formatElevationBound(lowerBound) }}</div>
+              }
+              @if (rating.elevation?.upperBound; as upperBound) {
+                <div>{{ "elevation.high" | translate }} {{ formatElevationBound(upperBound) }}</div>
+              }
+              @if (!rating.elevation?.lowerBound && !rating.elevation?.upperBound) {
+                {{ "incidentReportUI.allElevations" | translate }}
+              }
+            </td>
+            <td>
+              @if (rating.aspects?.length) {
+                <app-aspects [aspects]="rating.aspects" [disabled]="true" [size]="40" />
+              } @else {
+                {{ "incidentReportUI.allAspects" | translate }}
+              }
+            </td>
+            <td>
+              @switch (rating.validTimePeriod) {
+                @case ("earlier") {
+                  {{ "daytime.earlier" | translate }}
+                }
+                @case ("later") {
+                  {{ "daytime.later" | translate }}
+                }
+                @default {
+                  {{ "incidentReportUI.allDay" | translate }}
+                }
+              }
+            </td>
+            <td class="text-end">
+              <button
+                type="button"
+                class="btn btn-sm btn-primary"
+                (click)="$event.stopPropagation(); chooseDangerRating(rating)"
+              >
+                {{ "incidentReportUI.select" | translate }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-default" (click)="chooseDangerRating(undefined)">
+      {{ "incidentReportUI.cancel" | translate }}
+    </button>
+  </div>
+</ng-template>
