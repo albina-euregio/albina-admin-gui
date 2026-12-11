@@ -329,14 +329,10 @@ export class IncidentReportEditorComponent implements OnInit {
   async fetchPublishedBulletin() {
     const incidentReport = this.incidentReport();
     const activeRegion = this.authenticationService.getActiveRegionId();
-    const plainDate = new Temporal.PlainDate(
-      incidentReport.dateTime.getFullYear(),
-      incidentReport.dateTime.getMonth() + 1,
-      incidentReport.dateTime.getDate(),
-    );
+    const incidentInstant = Temporal.Instant.fromEpochMilliseconds(incidentReport.dateTime.getTime());
     const lang = this.translateService.currentLang() as AlbinaLanguage;
     const bulletin: Bulletin | undefined = await firstValueFrom(
-      this.bulletinsService.loadBulletinsForDate(plainDate, [activeRegion], lang),
+      this.bulletinsService.loadBulletinsForDate(incidentInstant, [activeRegion], lang),
     )
       .then((bulletins) => bulletins.find((b) => b.regions?.some((r) => r.regionID === incidentReport.avalancheRegion)))
       .catch((error) => {
