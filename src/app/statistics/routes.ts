@@ -8,7 +8,7 @@ export default [
   {
     path: "",
     component: StatisticsComponent,
-    canActivate: [AuthGuard, roleGuard("FORECASTER")],
+    canActivate: [AuthGuard, roleGuard("FORECASTER", "FOREMAN")],
     runGuardsAndResolvers: "always",
   },
 ] satisfies Routes;
