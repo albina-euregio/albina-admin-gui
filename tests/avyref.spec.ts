@@ -49,9 +49,10 @@ test("ignores custom data that isn't an avyref result", () => {
 });
 
 test("builds the embed URL", () => {
-  expect(avyrefEmbedUrl("https://avyref.example.org/")?.href).toBe("https://avyref.example.org/?embed=");
-  expect(avyrefEmbedUrl("")).toBeUndefined();
-  expect(avyrefEmbedUrl("not a url")).toBeUndefined();
+  expect(avyrefEmbedUrl("https://avalanche.report/admin/incidents/1").href).toBe(
+    "https://avalanche.report/avyref/?embed=",
+  );
+  expect(avyrefEmbedUrl("http://localhost:4200/incidents").href).toBe("http://localhost:4200/avyref/?embed=");
 });
 
 const crown = (avalancheId: string, coordinates: number[][]): AvyrefFeature => ({

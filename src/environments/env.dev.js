@@ -7,7 +7,6 @@ globalThis.ENV = {
   apiBaseUrl: "https://dev.avalanche.report/api/",
   textcatUrl: "https://dev.avalanche.report/textcat-ng/",
   awsomeConfigUrl: "https://models.avalanche.report/dcfg/awsome.json",
-  avyrefUrl: "https://avyref-a2d5d7.gitlab.io/",
   headerBgColor: "#f4ea12",
   faviconPath: "assets/img/admin-favicon-dev.ico",
   logoPath: "assets/img/admin-logo-dev.svg",

@@ -333,7 +333,7 @@
                   />
                 </div>
 
-                @if (avyrefEnabled && isAvyrefPhoto(attachment)) {
+                @if (isAvyrefPhoto(attachment)) {
                   @if (getAvyref(attachment)) {
                     <span class="badge bg-success-subtle text-success-emphasis d-flex align-items-center gap-1">
                       <i class="ph ph-map-pin-area"></i> {{ "incidentReportUI.avyrefGeoreferenced" | translate }}

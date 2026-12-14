@@ -11,7 +11,6 @@ export const environment: Environment = {
   apiBaseUrl: "",
   textcatUrl: "",
   awsomeConfigUrl: "",
-  avyrefUrl: "",
   headerBgColor: "",
   faviconPath: "",
   logoPath: "",

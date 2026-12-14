@@ -2,9 +2,10 @@ import { Aspect, IncidentAvalancheSize } from "../enums/enums";
 import type { IncidentAttachment, IncidentReport, VictimInformation } from "./incident-report.model";
 
 /**
- * Integration of avyref, which georeferences an avalanche from a photo (monoplotting). The hosted
- * app (`environment.avyrefUrl`) runs in an iframe and talks to the admin GUI over `postMessage`; its result, a
- * GeoJSON FeatureCollection with an `avyref` header, is kept in the attachment's `customData.avyref`.
+ * Integration of avyref, which georeferences an avalanche from a photo (monoplotting). The app, which
+ * the web server proxies under `/avyref/` on the admin GUI's own host, runs in an iframe and talks to
+ * the admin GUI over `postMessage`; its result, a GeoJSON FeatureCollection with an `avyref` header,
+ * is kept in the attachment's `customData.avyref`.
  * Giving it back to avyref continues the editing from its `avyref.session`.
  */
 
@@ -85,16 +86,9 @@ export function withAvyref(attachment: IncidentAttachment, geojson: AvyrefCollec
   return { ...attachment, customData: { ...attachment.customData, avyref: geojson } };
 }
 
-/** The iframe URL of avyref in embed mode, or undefined if avyref isn't configured. */
-export function avyrefEmbedUrl(avyrefUrl: string | undefined): URL | undefined {
-  if (!avyrefUrl) return undefined;
-  try {
-    const url = new URL(avyrefUrl);
-    url.searchParams.set("embed", "");
-    return url;
-  } catch {
-    return undefined;
-  }
+/** The iframe URL of avyref in embed mode, on the host of `location`. */
+export function avyrefEmbedUrl(location: string | URL): URL {
+  return new URL("/avyref/?embed=", location);
 }
 
 export type AvyrefAvalancheType = "PRIMARY" | "SECONDARY" | "TERTIARY";

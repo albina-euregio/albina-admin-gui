@@ -33,7 +33,6 @@ import {
 } from "rxjs";
 import { z } from "zod/v4";
 
-import { environment } from "../../environments/environment";
 import { ToggleBtnGroup } from "../shared/toggle-btn-group";
 import { DisplayMode, isEditableDisplayMode, ZodSchemaFormComponent } from "../shared/zod-schema-form.component";
 import { AvyrefCollection, getAvyref, isAvyrefPhoto, withAvyref } from "./avyref";
@@ -84,7 +83,6 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
   readonly JSON = JSON;
   readonly Object = Object;
   readonly prettifyError = z.prettifyError;
-  readonly avyrefEnabled = !!environment.avyrefUrl;
   readonly isAvyrefPhoto = isAvyrefPhoto;
   readonly getAvyref = getAvyref;
 
@@ -653,7 +651,7 @@ export class IncidentReportComponent implements OnInit, OnDestroy {
 
   /** Opens the photo in avyref, continuing from its stored result; saving stores the new one. */
   async openAvyref(attachment: IncidentModels.IncidentAttachment) {
-    if (!this.avyrefEnabled || !isAvyrefPhoto(attachment)) return;
+    if (!isAvyrefPhoto(attachment)) return;
     // A staged attachment still holds its file; an uploaded one is read from the preview cache.
     let photo: Blob | undefined = this.isAttachmentStaged(attachment) ? (attachment.file ?? undefined) : undefined;
     if (!photo) {

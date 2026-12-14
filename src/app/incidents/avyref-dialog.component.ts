@@ -12,7 +12,6 @@ import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { BsModalRef } from "ngx-bootstrap/modal";
 
-import { environment } from "../../environments/environment";
 import { AvyrefCollection, avyrefEmbedUrl, AvyrefHostMessage, AvyrefMessage } from "./avyref";
 
 /** How long avyref may take to announce itself before the dialog suspects it isn't allowed to. */
@@ -97,11 +96,7 @@ export class AvyrefDialogComponent implements OnInit, OnDestroy {
   private readonly onMessage = (e: MessageEvent) => this.handleMessage(e);
 
   ngOnInit() {
-    const url = avyrefEmbedUrl(environment.avyrefUrl);
-    if (!url) {
-      this.error.set(this.translateService.instant("incidentReportUI.avyrefNoResponse"));
-      return;
-    }
+    const url = avyrefEmbedUrl(location.href);
     this.origin = url.origin;
     this.src = this.sanitizer.bypassSecurityTrustResourceUrl(url.href);
     window.addEventListener("message", this.onMessage);
