@@ -102,6 +102,12 @@ export const BulletinSchema = z.object({
 export type BulletinModelAsJSON = z.input<typeof BulletinSchema>;
 
 export class BulletinModel extends ZSchema(BulletinSchema) implements PolygonObject {
+  /** Discards manually overridden danger ratings, e.g. when copying, so that the EAWS matrix result applies again. */
+  resetDangerRatingOverrides() {
+    this.forenoon?.resetDangerRatingOverrides();
+    this.afternoon?.resetDangerRatingOverrides();
+  }
+
   addAdditionalAuthor(author: string) {
     if (!this.additionalAuthors.includes(author)) {
       this.additionalAuthors.push(author);
