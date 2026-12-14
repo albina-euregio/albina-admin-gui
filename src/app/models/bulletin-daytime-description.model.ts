@@ -30,6 +30,20 @@ export const BulletinDaytimeDescriptionSchema = z.object({
 export class BulletinDaytimeDescriptionModel extends ZSchema(BulletinDaytimeDescriptionSchema) {
   public isAvalancheProblemOpen = Array(5).fill(false);
 
+  /** Discards manually overridden danger ratings of all avalanche problems (see {@link AvalancheProblemModel.resetDangerRatingOverride}). */
+  resetDangerRatingOverrides() {
+    const changed = [
+      this.avalancheProblem1,
+      this.avalancheProblem2,
+      this.avalancheProblem3,
+      this.avalancheProblem4,
+      this.avalancheProblem5,
+    ].map((avalancheProblem) => avalancheProblem?.resetDangerRatingOverride() ?? false);
+    if (changed.some(Boolean)) {
+      this.updateDangerRating();
+    }
+  }
+
   getSecondDangerRating(up: boolean): Enums.DangerRating {
     const dangerRatings: Enums.DangerRating[] = [
       this.getDangerRating(this.avalancheProblem2, up),

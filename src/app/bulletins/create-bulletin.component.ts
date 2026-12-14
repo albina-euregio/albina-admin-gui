@@ -1132,6 +1132,7 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
       bulletin.additionalAuthors = new Array<string>();
       bulletin.addAdditionalAuthor(this.authenticationService.getCurrentAuthor().name);
       bulletin.ownerRegion = this.authenticationService.getActiveRegionId();
+      bulletin.resetDangerRatingOverrides();
 
       // reset regions
       const saved = [...bulletin.savedRegions, ...bulletin.publishedRegions].filter((region) =>
@@ -1389,6 +1390,7 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
     newBulletin.author = this.authenticationService.getCurrentAuthor();
     newBulletin.addAdditionalAuthor(this.authenticationService.getCurrentAuthor().name);
     newBulletin.ownerRegion = this.authenticationService.getActiveRegionId();
+    newBulletin.resetDangerRatingOverrides();
 
     // if bulletin without textcats is copied to region with textcat, clear texts
     const enabledEditableFields = this.authenticationService.getActiveRegion()?.enabledEditableFields ?? [];

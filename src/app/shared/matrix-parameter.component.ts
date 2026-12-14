@@ -2,7 +2,7 @@ import { Component, inject, input, OnInit, output, ChangeDetectionStrategy } fro
 import { FormsModule } from "@angular/forms";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import type { BulletinDaytimeDescriptionModel } from "app/models/bulletin-daytime-description.model";
-import { MatrixInformationModel } from "app/models/matrix-information.model";
+import { getMatrixDangerRating, MatrixInformationModel } from "app/models/matrix-information.model";
 
 import type { DangerSourceVariantModel } from "../danger-sources/models/danger-source-variant.model";
 import * as Enums from "../enums/enums";
@@ -388,7 +388,7 @@ export class MatrixParameterComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    if (!this.isDangerRating(this.getDangerRating(this.matrixInformation()))) {
+    if (!this.isDangerRating(getMatrixDangerRating(this.matrixInformation()))) {
       this.dangerRatingEnabled = true;
     }
   }
@@ -449,200 +449,8 @@ export class MatrixParameterComponent implements OnInit {
 
   private updateDangerRating() {
     const matrixInformation = this.matrixInformation();
-    matrixInformation.dangerRating = this.getDangerRating(this.matrixInformation());
+    matrixInformation.dangerRating = getMatrixDangerRating(this.matrixInformation());
     this.bulletinDaytimeDescription().updateDangerRating();
-  }
-
-  private getDangerRating(matrixInformation: MatrixInformationModel): Enums.DangerRating {
-    switch (matrixInformation.snowpackStability) {
-      case Enums.SnowpackStability.very_poor:
-        switch (matrixInformation.frequency) {
-          case Enums.Frequency.many:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-                return Enums.DangerRating.very_high;
-              case Enums.AvalancheSize.very_large:
-                return Enums.DangerRating.very_high;
-              case Enums.AvalancheSize.large:
-                return Enums.DangerRating.high;
-              case Enums.AvalancheSize.medium:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.moderate;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          case Enums.Frequency.some:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-                return Enums.DangerRating.very_high;
-              case Enums.AvalancheSize.very_large:
-                return Enums.DangerRating.high;
-              case Enums.AvalancheSize.large:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.medium:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.moderate;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          case Enums.Frequency.few:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-                return Enums.DangerRating.high;
-              case Enums.AvalancheSize.very_large:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.large:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.medium:
-                return Enums.DangerRating.moderate;
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.low;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          case Enums.Frequency.none:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-              case Enums.AvalancheSize.very_large:
-              case Enums.AvalancheSize.large:
-              case Enums.AvalancheSize.medium:
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.low;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          default:
-            return Enums.DangerRating.missing;
-        }
-      case Enums.SnowpackStability.poor:
-        switch (matrixInformation.frequency) {
-          case Enums.Frequency.many:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-                return Enums.DangerRating.very_high;
-              case Enums.AvalancheSize.very_large:
-                return Enums.DangerRating.high;
-              case Enums.AvalancheSize.large:
-                return Enums.DangerRating.high;
-              case Enums.AvalancheSize.medium:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.moderate;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          case Enums.Frequency.some:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-                return Enums.DangerRating.high;
-              case Enums.AvalancheSize.very_large:
-                return Enums.DangerRating.high;
-              case Enums.AvalancheSize.large:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.medium:
-                return Enums.DangerRating.moderate;
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.moderate;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          case Enums.Frequency.few:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.very_large:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.large:
-                return Enums.DangerRating.moderate;
-              case Enums.AvalancheSize.medium:
-                return Enums.DangerRating.moderate;
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.low;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          case Enums.Frequency.none:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-              case Enums.AvalancheSize.very_large:
-              case Enums.AvalancheSize.large:
-              case Enums.AvalancheSize.medium:
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.low;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          default:
-            return Enums.DangerRating.missing;
-        }
-      case Enums.SnowpackStability.fair:
-        switch (matrixInformation.frequency) {
-          case Enums.Frequency.many:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-                return Enums.DangerRating.high;
-              case Enums.AvalancheSize.very_large:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.large:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.medium:
-                return Enums.DangerRating.moderate;
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.low;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          case Enums.Frequency.some:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.very_large:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.large:
-                return Enums.DangerRating.moderate;
-              case Enums.AvalancheSize.medium:
-                return Enums.DangerRating.moderate;
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.low;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          case Enums.Frequency.few:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-                return Enums.DangerRating.considerable;
-              case Enums.AvalancheSize.very_large:
-                return Enums.DangerRating.moderate;
-              case Enums.AvalancheSize.large:
-                return Enums.DangerRating.moderate;
-              case Enums.AvalancheSize.medium:
-                return Enums.DangerRating.low;
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.low;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          case Enums.Frequency.none:
-            switch (matrixInformation.avalancheSize) {
-              case Enums.AvalancheSize.extreme:
-              case Enums.AvalancheSize.very_large:
-              case Enums.AvalancheSize.large:
-              case Enums.AvalancheSize.medium:
-              case Enums.AvalancheSize.small:
-                return Enums.DangerRating.low;
-              default:
-                return Enums.DangerRating.missing;
-            }
-          default:
-            return Enums.DangerRating.missing;
-        }
-      case Enums.SnowpackStability.good:
-        return Enums.DangerRating.low;
-      default:
-        return Enums.DangerRating.missing;
-    }
   }
 
   isDangerRatingModificator(modificator: Enums.DangerRatingModificator) {
