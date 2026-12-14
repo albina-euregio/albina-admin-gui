@@ -9,6 +9,9 @@ export async function* fetchLolaKronos(
   endDate: Date,
   Authorization = process.env.ALBINA_LOLA_KRONOS_API_TOKEN,
 ) {
+  // query until the end of the day of endDate, otherwise observations from today are missing
+  endDate = new Date(endDate);
+  endDate.setHours(23, 59, 59, 999);
   const url = `${API}${formatDate(startDate)}/${formatDate(endDate)}`;
   const headers = { Authorization };
   const json: LolaKronosApi = await fetchJSON(url, { headers });
