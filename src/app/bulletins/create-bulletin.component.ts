@@ -1816,7 +1816,7 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
     event.stopPropagation();
     this.showNewBulletinModal = false;
     this.editRegions = false;
-    if (bulletin !== undefined && bulletin.savedRegions.length === 0) {
+    if (bulletin !== undefined && bulletin.getSavedAndPublishedRegions().length === 0) {
       this.delBulletin(bulletin);
       this.activeBulletin = undefined;
     } else {
