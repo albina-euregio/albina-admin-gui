@@ -1,10 +1,22 @@
 import { DatePipe } from "@angular/common";
-import { ChangeDetectionStrategy, Component, effect, inject, input, model, OnInit, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  model,
+  OnInit,
+  signal,
+  TemplateRef,
+  viewChild,
+} from "@angular/core";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { AvalancheSize } from "app/enums/enums";
-import { Bulletin } from "app/models/CAAMLv6";
+import { Bulletin, DangerRating } from "app/models/CAAMLv6";
 import { AlbinaLanguage } from "app/models/text.model";
 import { AccordionModule } from "ngx-bootstrap/accordion";
+import { BsModalRef, BsModalService } from "ngx-bootstrap/modal";
 import { firstValueFrom } from "rxjs";
 
 import { GeocodingService } from "../observations/geocoding.service";
@@ -12,6 +24,7 @@ import { AuthenticationService } from "../providers/authentication-service/authe
 import { BulletinsService } from "../providers/bulletins-service/bulletins.service";
 import { AspectsComponent } from "../shared/aspects.component";
 import { AvalancheProblemIconsComponent } from "../shared/avalanche-problem-icons.component";
+import { DangerRatingComponent } from "../shared/danger-rating.component";
 import { parseLeitstelleTirol } from "../shared/leitstelle-tirol";
 import { DisplayMode, isEditableDisplayMode, ZodSchemaFormComponent } from "../shared/zod-schema-form.component";
 import { isVisibleFieldsValid } from "../shared/zod-util";
@@ -49,7 +62,14 @@ export type IncidentReportTab =
   selector: "app-incident-report-editor",
   templateUrl: "incident-report-editor.component.html",
   standalone: true,
-  imports: [TranslatePipe, ZodSchemaFormComponent, AccordionModule, AvalancheProblemIconsComponent, AspectsComponent],
+  imports: [
+    TranslatePipe,
+    ZodSchemaFormComponent,
+    AccordionModule,
+    AvalancheProblemIconsComponent,
+    AspectsComponent,
+    DangerRatingComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   providers: [GeocodingService, IncidentReportMapService, IncidentReportGeocodeService, DatePipe],
 })
@@ -60,6 +80,7 @@ export class IncidentReportEditorComponent implements OnInit {
   private authenticationService = inject(AuthenticationService);
   private bulletinsService = inject(BulletinsService);
   private datePipe = inject(DatePipe);
+  private modalService = inject(BsModalService);
 
   readonly incidentReport = model.required<IncidentReport>();
   readonly disabled = input<boolean>(false);
@@ -105,6 +126,14 @@ export class IncidentReportEditorComponent implements OnInit {
 
   /** Result of the last CAAML bulletin fetch, shown as an inline alert next to the button. */
   readonly fetchBulletinResult = signal<{ type: "success" | "danger"; message: string } | null>(null);
+
+  /** Danger ratings offered in the selection dialog when a bulletin has more than one. */
+  readonly dangerRatingChoices = signal<DangerRating[]>([]);
+  private readonly dangerRatingSelectionTemplate = viewChild.required<TemplateRef<unknown>>(
+    "dangerRatingSelectionTemplate",
+  );
+  /** The open danger rating selection dialog and the resolver of its pending {@link selectDangerRating} promise. */
+  private dangerRatingModal?: { modalRef: BsModalRef; resolve: (rating: DangerRating | undefined) => void };
 
   /** Report id the geocoder's last point was last seeded for (see constructor). */
   private geocodeSeededForId: string | null = null;
@@ -329,14 +358,10 @@ export class IncidentReportEditorComponent implements OnInit {
   async fetchPublishedBulletin() {
     const incidentReport = this.incidentReport();
     const activeRegion = this.authenticationService.getActiveRegionId();
-    const plainDate = new Temporal.PlainDate(
-      incidentReport.dateTime.getFullYear(),
-      incidentReport.dateTime.getMonth() + 1,
-      incidentReport.dateTime.getDate(),
-    );
+    const incidentInstant = Temporal.Instant.fromEpochMilliseconds(incidentReport.dateTime.getTime());
     const lang = this.translateService.currentLang() as AlbinaLanguage;
     const bulletin: Bulletin | undefined = await firstValueFrom(
-      this.bulletinsService.loadBulletinsForDate(plainDate, [activeRegion], lang),
+      this.bulletinsService.loadBulletinsForDate(incidentInstant, [activeRegion], lang),
     )
       .then((bulletins) => bulletins.find((b) => b.regions?.some((r) => r.regionID === incidentReport.avalancheRegion)))
       .catch((error) => {
@@ -359,11 +384,17 @@ export class IncidentReportEditorComponent implements OnInit {
       return;
     }
     console.info("Obtained bulletin for incident", { bulletin, incidentReport });
+    const dangerRatings = bulletin.dangerRatings ?? [];
+    const dangerRating = dangerRatings.length > 1 ? await this.selectDangerRating(dangerRatings) : dangerRatings[0];
+    if (dangerRatings.length > 1 && !dangerRating) {
+      // dialog dismissed: leave the incident report unchanged
+      return;
+    }
     this.incidentReport.update((incidentReport) => ({
       ...incidentReport,
       publicAvalancheWarningService: bulletin.source?.provider?.name,
       publicAvalancheWarningServiceOutside: false,
-      dangerRating: bulletin.dangerRatings?.[0].mainValue,
+      dangerRating: dangerRating?.mainValue,
       dangerPattern: IncidentModels.IncidentReportSchema.shape.dangerPattern.parse(
         bulletin.customData?.LWD_Tyrol?.dangerPatterns?.map((p: string) => p.toLowerCase()) ?? [],
       ),
@@ -397,5 +428,34 @@ export class IncidentReportEditorComponent implements OnInit {
           .join(" – "),
       }),
     });
+  }
+
+  /**
+   * Opens a dialog listing all danger ratings of a bulletin and resolves with the one the user
+   * picked, or `undefined` if the dialog was dismissed.
+   */
+  private selectDangerRating(dangerRatings: DangerRating[]): Promise<DangerRating | undefined> {
+    this.dangerRatingChoices.set(dangerRatings);
+    return new Promise((resolve) => {
+      const modalRef = this.modalService.show(this.dangerRatingSelectionTemplate(), {
+        class: "modal-lg incident-danger-rating-modal",
+      });
+      this.dangerRatingModal = { modalRef, resolve };
+      // dismissed via backdrop click, ESC, close or cancel button → no selection
+      modalRef.onHidden?.subscribe(() => this.chooseDangerRating(undefined));
+    });
+  }
+
+  chooseDangerRating(rating: DangerRating | undefined) {
+    const dialog = this.dangerRatingModal;
+    if (!dialog) return;
+    this.dangerRatingModal = undefined;
+    dialog.modalRef.hide();
+    dialog.resolve(rating);
+  }
+
+  /** Formats a CAAML elevation bound (`"treeline"` or metres) for display. */
+  formatElevationBound(bound: string): string {
+    return bound === "treeline" ? this.translateService.instant("elevation.treeline") : `${bound} m`;
   }
 }

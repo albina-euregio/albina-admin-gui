@@ -303,11 +303,35 @@ export class BulletinsService {
     ).pipe(map((res) => PublicationChecklistSchema.parse(res.data)));
   }
 
-  loadBulletinsForDate(date: Temporal.PlainDate, regionCodes: string[], lang: AlbinaLanguage): Observable<Bulletin[]> {
+  /**
+   * Loads the published bulletins for the given date.
+   *
+   * Bulletins are valid from 17:00 to 17:00 (Europe/Vienna) the next day.
+   * - a `PlainDate` selects the bulletin whose validity period starts at 17:00 on that date
+   * - an `Instant` selects the bulletin that was valid at that point in time
+   *   (e.g. 2026-12-10T10:50 → bulletin valid from 2026-12-09T17:00 to 2026-12-10T17:00)
+   */
+  loadBulletinsForDate(
+    date: Temporal.PlainDate | Temporal.Instant,
+    regionCodes: string[],
+    lang: AlbinaLanguage,
+  ): Observable<Bulletin[]> {
+    const timeZone = "Europe/Vienna";
+    const plainTime = Temporal.PlainTime.from("17:00:00");
+    let validFrom: Temporal.ZonedDateTime;
+    if (date instanceof Temporal.Instant) {
+      const zoned = date.toZonedDateTimeISO(timeZone);
+      validFrom = zoned.withPlainTime(plainTime);
+      if (Temporal.ZonedDateTime.compare(zoned, validFrom) < 0) {
+        validFrom = validFrom.subtract({ days: 1 });
+      }
+    } else {
+      validFrom = date.toZonedDateTime({ plainTime, timeZone });
+    }
     return from(
       albinaApi.getPublishedCaamlJsonBulletins({
         query: {
-          date: date.toZonedDateTime({ plainTime: "17:00:00", timeZone: "Europe/Vienna" }).toString(),
+          date: validFrom.toString(),
           regions: regionCodes,
           lang: lang as albinaApi.LanguageCode,
           version: "V6_JSON",
