@@ -330,6 +330,14 @@
             <div>{{ JSON.stringify(zodType) }}</div>
           </div>
         }
+        @if (fieldHints()[key]; as hint) {
+          <div class="form-text text-info-emphasis d-flex align-items-center gap-1">
+            @if (hint.icon) {
+              <i [class]="hint.icon"></i>
+            }
+            <span>{{ hint.text }}</span>
+          </div>
+        }
         @if (!displayOnly() && helpKey) {
           <div class="form-text">
             {{ helpKey | translate }}

@@ -100,7 +100,41 @@
     "deleteIncidentError": "The incident could not be deleted.",
     "publishIncidentError": "The incident could not be published.",
     "unpublishIncidentError": "The incident could not be unpublished.",
-    "removeAttachmentError": "The attachment could not be removed."
+    "removeAttachmentError": "The attachment could not be removed.",
+    "openAvyref": "Open avyref",
+    "openAvyrefTitle": "Georeference the avalanche from this photo in avyref",
+    "avyrefGeoreferenced": "Georeferenced",
+    "avyrefSave": "Save to report",
+    "avyrefCancel": "Cancel",
+    "avyrefLoading": "Loading avyref…",
+    "avyrefNoResponse": "avyref does not respond. Is this site allowed to embed it?",
+    "avyrefLoadFailed": "The photo could not be opened in avyref: {{error}}",
+    "avyrefNothingToSave": "Nothing to save yet: outline the avalanche first.",
+    "avyrefDiscard": "Discard the changes made in avyref?",
+    "avyrefType": {
+      "PRIMARY": "Primary",
+      "SECONDARY": "Secondary",
+      "TERTIARY": "Tertiary"
+    },
+    "fillFromAvyref": "Avyref",
+    "fillFromAvyrefTitle": "Fill the line with the crown and the polygon with the avalanche georeferenced in avyref, the point with the middle of the crown, and the avalanche size, length, start zone aspect, elevation and incline, deposit elevation and slab and deposit widths",
+    "fillFromAvyrefUpToDate": "The report already has all the values from avyref.",
+    "avyrefFill": {
+      "title": "Fill from avyref",
+      "intro": "Some of these values would replace data already in the incident. Choose the ones to take over from avyref.",
+      "property": "Field",
+      "current": "In the incident",
+      "avyref": "From avyref",
+      "empty": "empty",
+      "overwrites": "Overwrites",
+      "points": "{{count}} points",
+      "point": "Point (middle of the crown)",
+      "selectAll": "Select all",
+      "applySelected": "Apply selected ({{count}})",
+      "overwriteAll": "Overwrite all"
+    },
+    "avyrefFilledHint": "Filled from avyref on {{date}} ({{source}})",
+    "fillFromAvyrefNothing": "This avalanche has no crown, area or measurements in avyref yet."
   },
   "incidentReport": {
     "incidentReport": "Incident Report",

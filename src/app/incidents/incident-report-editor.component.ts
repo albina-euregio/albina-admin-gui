@@ -2,6 +2,7 @@ import { DatePipe } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -16,6 +17,7 @@ import { AvalancheSize } from "app/enums/enums";
 import { Bulletin, DangerRating } from "app/models/CAAMLv6";
 import { AlbinaLanguage } from "app/models/text.model";
 import { AccordionModule } from "ngx-bootstrap/accordion";
+import { BsDropdownModule } from "ngx-bootstrap/dropdown";
 import { BsModalRef, BsModalService } from "ngx-bootstrap/modal";
 import { firstValueFrom } from "rxjs";
 
@@ -28,6 +30,18 @@ import { DangerRatingComponent } from "../shared/danger-rating.component";
 import { parseLeitstelleTirol } from "../shared/leitstelle-tirol";
 import { DisplayMode, isEditableDisplayMode, ZodSchemaFormComponent } from "../shared/zod-schema-form.component";
 import { isVisibleFieldsValid } from "../shared/zod-util";
+import {
+  AvyrefAvalanche,
+  avyrefAvalanches,
+  AvyrefChange,
+  avyrefChanges,
+  avyrefFilledFields,
+  AvyrefFillSource,
+  avyrefToGeodata,
+  getAvyref,
+  withAvyrefFilled,
+} from "./avyref";
+import { AvyrefFillDialogComponent } from "./avyref-fill-dialog.component";
 import { IncidentReportGeocodeService } from "./incident-report-geocode.service";
 import { IncidentReportMapService } from "./incident-report-map.service";
 import * as IncidentModels from "./incident-report.model";
@@ -66,6 +80,7 @@ export type IncidentReportTab =
     TranslatePipe,
     ZodSchemaFormComponent,
     AccordionModule,
+    BsDropdownModule,
     AvalancheProblemIconsComponent,
     AspectsComponent,
     DangerRatingComponent,
@@ -134,6 +149,31 @@ export class IncidentReportEditorComponent implements OnInit {
   );
   /** The open danger rating selection dialog and the resolver of its pending {@link selectDangerRating} promise. */
   private dangerRatingModal?: { modalRef: BsModalRef; resolve: (rating: DangerRating | undefined) => void };
+
+  /** Avalanches georeferenced in avyref on the report's attachments, to fill the geodata from. */
+  readonly avyrefAvalanches = computed(() => avyrefAvalanches(this.incidentReport().attachments));
+
+  /**
+   * Hints below the fields that still hold the value filled from avyref: when, and from which attachment's
+   * avalanche. Left out of the public preview.
+   */
+  readonly avyrefHints = computed<Record<string, { text: string; icon: string }>>(() => {
+    if (this.displayMode() === DisplayMode.Public) return {};
+    const report = this.incidentReport();
+    const lang = this.translateService.currentLang() ?? undefined;
+    return Object.fromEntries(
+      Object.entries(avyrefFilledFields(report)).map(([key, source]) => [
+        key,
+        {
+          icon: "icon-avyref",
+          text: this.translateService.instant("incidentReportUI.avyrefFilledHint", {
+            date: this.datePipe.transform(source.filledAt, "medium", undefined, lang),
+            source: this.avyrefSourceLabel(source, report),
+          }),
+        },
+      ]),
+    );
+  });
 
   /** Report id the geocoder's last point was last seeded for (see constructor). */
   private geocodeSeededForId: string | null = null;
@@ -225,6 +265,64 @@ export class IncidentReportEditorComponent implements OnInit {
       this.mapService.drawOnMap();
       this.geocodeService.reverseGeocodeIfChanged(patch.latitude, patch.longitude);
     }
+  }
+
+  /** The label of an avalanche in the "Fill from avyref" menu: file name, type and name. */
+  avyrefAvalancheLabel(avalanche: AvyrefAvalanche): string {
+    const type = this.translateService.instant(`incidentReportUI.avyrefType.${avalanche.type}`);
+    return [avalanche.attachment.fileName, type, avalanche.name].filter(Boolean).join(" · ");
+  }
+
+  /** The label of the avalanche a field was filled from, like {@link avyrefAvalancheLabel}. */
+  private avyrefSourceLabel(source: AvyrefFillSource, report: IncidentReport): string {
+    const attachment = source.attachmentId ? report.attachments?.find((a) => a.id === source.attachmentId) : undefined;
+    const fileName = attachment?.fileName || source.fileName;
+    const type = this.translateService.instant(`incidentReportUI.avyrefType.${source.avalancheType}`);
+    return [fileName, type, source.avalancheName].filter(Boolean).join(" · ");
+  }
+
+  /**
+   * Fills the line with the crown and the polygon with the whole avalanche from avyref, the point with
+   * the middle of the crown, and the start zone's aspect, elevation and incline, the deposit elevation,
+   * the slab and deposit widths, the avalanche length and size from its terrain metrics. Empty fields
+   * are filled right away; if any of them would overwrite a value of the report, a dialog shows the
+   * differences and lets the user choose which values to take over. Every filled field is recorded in the
+   * report's `customData.avyrefFilled` with the attachment and the time, which the form shows as a hint.
+   */
+  fillFromAvyref(avalanche: AvyrefAvalanche) {
+    const fc = getAvyref(avalanche.attachment);
+    const geodata = fc ? avyrefToGeodata(fc, avalanche.avalancheId) : { fields: {} };
+    if (!geodata.line && !geodata.polygon && !geodata.midpoint && !Object.keys(geodata.fields).length) {
+      alert(this.translateService.instant("incidentReportUI.fillFromAvyrefNothing"));
+      return;
+    }
+    const changes = avyrefChanges(this.incidentReport(), geodata);
+    if (!changes.length) {
+      alert(this.translateService.instant("incidentReportUI.fillFromAvyrefUpToDate"));
+      return;
+    }
+    if (!changes.some((c) => c.current !== undefined)) {
+      this.applyAvyrefChanges(changes, avalanche);
+      return;
+    }
+    this.modalService.show(AvyrefFillDialogComponent, {
+      class: "modal-xl modal-dialog-scrollable",
+      initialState: {
+        changes,
+        source: this.avyrefAvalancheLabel(avalanche),
+        onApply: (selected: AvyrefChange[]) => this.applyAvyrefChanges(selected, avalanche),
+      },
+    });
+  }
+
+  private applyAvyrefChanges(changes: AvyrefChange[], avalanche: AvyrefAvalanche) {
+    const patch = Object.assign({}, ...changes.map((c) => c.patch)) as Partial<IncidentReport>;
+    this.incidentReport.update((report) => withAvyrefFilled(report, patch, avalanche, new Date()));
+    // Country, region, municipality and avalanche region follow the point, as after a map click.
+    if (patch.latitude != null && patch.longitude != null) {
+      this.geocodeService.reverseGeocode(patch.latitude, patch.longitude);
+    }
+    this.mapService.drawOnMap(true);
   }
 
   get involvementsFatalitiesBurials() {

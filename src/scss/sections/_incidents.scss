@@ -301,3 +301,14 @@
 .incident-danger-rating-modal app-danger-rating img {
   width: 3rem;
 }
+
+.icon-avyref::before {
+  content: "";
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: middle;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20role%3D%22img%22%20aria-label%3D%22avyref%22%3E%3Ctitle%3Eavyref%3C%2Ftitle%3E%3C%21--%20Berg%20--%3E%3Cpath%20d%3D%22M2%2021%20L9%208%20L13.5%2015%20L15.5%2012%20L22%2021%20Z%22%2F%3E%3C%21--%20Lawinenbahn%20mit%20Ablagerungskegel%20--%3E%3Cpath%20d%3D%22M9%2010.5%20L6.5%2021%20H12%20Z%22%20fill%3D%22currentColor%22%20fill-opacity%3D%220.35%22%20stroke%3D%22none%22%2F%3E%3C%21--%20Geo-Pin%20%28Georeferenzierung%29%20--%3E%3Cpath%20d%3D%22M18%2010s3.5-3.2%203.5-5.7a3.5%203.5%200%200%200-7%200C14.5%206.8%2018%2010%2018%2010z%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%224.3%22%20r%3D%221.1%22%20fill%3D%22currentColor%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E")
+    center / contain no-repeat;
+}

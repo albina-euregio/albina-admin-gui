@@ -2,5 +2,10 @@
   "/eaws_weather_stations": {
     "target": "https://dev.avalanche.report",
     "changeOrigin": true
+  },
+  "/avyref": {
+    "target": "https://avyref-a2d5d7.gitlab.io",
+    "pathRewrite": { "^/avyref": "" },
+    "changeOrigin": true
   }
 }
