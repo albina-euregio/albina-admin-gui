@@ -41,7 +41,7 @@
     "lineaexport": "LINEA",
     "awsstats": "Estadístiques d'AWS",
     "yearlystats": "Estadístiques anuals",
-    "graphics": "Gràfics",
+    "plots": "Gràfics",
     "icon": "Temps atmosfèric"
   },
   "weather": {

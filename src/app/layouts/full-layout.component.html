@@ -71,8 +71,8 @@
             </li>
           }
           <li class="nav-item">
-            <a class="nav-link" routerLinkActive="active" [routerLink]="['/graphics']" ngxMousetrapKey="g g">
-              {{ "sidebar.graphics" | translate }}
+            <a class="nav-link" routerLinkActive="active" [routerLink]="['/plots']" ngxMousetrapKey="g g">
+              {{ "sidebar.plots" | translate }}
             </a>
           </li>
           <!-- dummy button for keyboard shortcut to place focus on map -->
@@ -350,9 +350,9 @@
       }
       @if (authenticationService.getActiveRegion()?.enableLineaExport) {
         <li class="nav-item">
-          <a class="nav-link" routerLinkActive="active" [routerLink]="['/graphics']">
+          <a class="nav-link" routerLinkActive="active" [routerLink]="['/plots']">
             <i class="ph ph-chart-bar"></i>
-            {{ "sidebar.graphics" | translate }}
+            {{ "sidebar.plots" | translate }}
           </a>
         </li>
       }

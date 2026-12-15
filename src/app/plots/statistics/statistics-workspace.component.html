@@ -1,0 +1,282 @@
+<div class="statistics-controls" [class.has-maps]="hasRegionMap()">
+  <div class="statistics-panel">
+    <!-- 1. plots -->
+    <fieldset class="statistics-step">
+      <legend class="statistics-step-title">{{ "plots.label.plots" | translate }}</legend>
+      <div class="statistics-plot-list">
+        @for (plot of plots(); track plot.id) {
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              [id]="'statistics-plot-' + category() + '-' + plot.id"
+              [checked]="selectedIds().includes(plot.id)"
+              (change)="togglePlot(plot.id, $any($event.target).checked)"
+            />
+            <app-help-icon [help]="'plots.plots.' + plot.id + '.description'" />
+            <label
+              class="form-check-label"
+              [for]="'statistics-plot-' + category() + '-' + plot.id"
+              [title]="'plots.plots.' + plot.id + '.description' | translate"
+            >
+              {{ "plots.plots." + plot.id + ".title" | translate }}
+            </label>
+          </div>
+        }
+      </div>
+    </fieldset>
+  </div>
+
+  @if (hasRegionMap()) {
+    <div class="statistics-maps" [class.is-single]="!hasStationMap()">
+      <div class="statistics-panel">
+        <div class="statistics-map-header">
+          <span class="statistics-step-title">{{ "plots.label.microRegions" | translate }}</span>
+          <span class="statistics-map-selection">
+            {{ microRegions().length ? microRegions().join(", ") : ("plots.label.noMicroRegionsSelected" | translate) }}
+          </span>
+          <button
+            class="btn btn-sm btn-outline-secondary"
+            type="button"
+            [disabled]="!microRegions().length"
+            (click)="clearMicroRegions()"
+          >
+            {{ "plots.label.clearSelection" | translate }}
+          </button>
+        </div>
+        <div #regionMapHost class="statistics-map"></div>
+      </div>
+      @if (hasStationMap()) {
+        <div class="statistics-panel">
+          <div class="statistics-map-header">
+            <span class="statistics-step-title">{{ "plots.label.weatherStation" | translate }}</span>
+            <span class="statistics-map-selection">{{ station().name }}</span>
+            <button
+              class="btn btn-sm"
+              type="button"
+              [class.btn-primary]="precipitationOnly()"
+              [class.btn-outline-secondary]="!precipitationOnly()"
+              [title]="'plots.label.precipitationOnlyHint' | translate"
+              (click)="togglePrecipitationOnly()"
+            >
+              {{ "plots.label.precipitationOnly" | translate }}
+            </button>
+          </div>
+          <div #stationMapHost class="statistics-map"></div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<div class="statistics-panel statistics-load-data">
+  <fieldset class="statistics-step">
+    <legend class="statistics-step-title">{{ "plots.label.loadData" | translate }}</legend>
+    <div class="statistics-dates">
+      <div>
+        <label class="form-label mb-1" [for]="'statistics-start-' + category()">
+          {{ "plots.label.startDate" | translate }}
+        </label>
+        <input
+          class="form-control"
+          type="date"
+          [id]="'statistics-start-' + category()"
+          [disabled]="loading()"
+          [ngModel]="startDate()"
+          (ngModelChange)="onDateChanged('start', $event)"
+        />
+      </div>
+      <div>
+        <label class="form-label mb-1" [for]="'statistics-end-' + category()">
+          {{ "plots.label.endDate" | translate }}
+        </label>
+        <input
+          class="form-control"
+          type="date"
+          [id]="'statistics-end-' + category()"
+          [disabled]="loading()"
+          [ngModel]="endDate()"
+          (ngModelChange)="onDateChanged('end', $event)"
+        />
+      </div>
+    </div>
+    <div class="statistics-actions">
+      <button
+        class="btn"
+        type="button"
+        [disabled]="loading()"
+        [class.btn-primary]="datesChanged()"
+        [class.btn-outline-primary]="!datesChanged()"
+        (click)="loadData()"
+      >
+        {{ "plots.label.loadData" | translate }}
+      </button>
+      @for (range of quickRanges(); track range.id) {
+        <button
+          class="btn"
+          type="button"
+          [disabled]="loading()"
+          [class.btn-primary]="activeQuickRange() === range.id"
+          [class.btn-outline-secondary]="activeQuickRange() !== range.id"
+          (click)="applyQuickRange(range)"
+        >
+          @if (range.days === "season") {
+            {{ "plots.label.currentSeason" | translate }}
+          } @else if (range.days === "lastSeason") {
+            {{ "plots.label.lastSeason" | translate }}
+          } @else {
+            {{ "plots.label.lastDays" | translate: { days: range.days } }}
+          }
+        </button>
+      }
+    </div>
+    @if (datesChanged()) {
+      <p class="small text-muted mt-2 mb-0">{{ "plots.hint.dateChange" | translate }}</p>
+    }
+
+    @if (category() === "region-level") {
+      <div class="statistics-field">
+        <div class="form-label mb-1">{{ "plots.label.regions" | translate }}</div>
+        <div class="statistics-actions">
+          <button
+            class="btn btn-sm"
+            type="button"
+            [class.btn-primary]="regionCodes().length === 0"
+            [class.btn-outline-secondary]="regionCodes().length > 0"
+            (click)="toggleRegionCode(null)"
+          >
+            {{ "plots.label.allRegions" | translate }}
+          </button>
+          @for (regionCode of availableRegionCodes; track regionCode) {
+            <button
+              class="btn btn-sm"
+              type="button"
+              [class.btn-primary]="regionCodes().length > 0 && isRegionSelected(regionCode)"
+              [class.btn-outline-secondary]="regionCodes().length === 0 || !isRegionSelected(regionCode)"
+              (click)="toggleRegionCode(regionCode)"
+            >
+              {{ regionCode }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (showReferenceInput()) {
+      <div class="statistics-field">
+        <label class="form-label mb-1" [for]="'statistics-reference-' + category()">
+          {{ "plots.label.dangerRatingReference" | translate }}
+        </label>
+        <input
+          class="form-control"
+          type="text"
+          [id]="'statistics-reference-' + category()"
+          [ngModel]="dangerRatingReference()"
+          (ngModelChange)="dangerRatingReference.set($event)"
+        />
+        <div class="form-text">{{ "plots.hint.dangerRatingReference" | translate }}</div>
+      </div>
+    }
+
+    @if (showIncidentOptions()) {
+      <div class="statistics-field">
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            [id]="'statistics-mark-fatalities-' + category()"
+            [ngModel]="markFatalities()"
+            (ngModelChange)="markFatalities.set($event)"
+          />
+          <label class="form-check-label" [for]="'statistics-mark-fatalities-' + category()">
+            {{ "plots.label.markFatalities" | translate }}
+          </label>
+        </div>
+        <div class="form-text">{{ "plots.hint.markFatalities" | translate }}</div>
+      </div>
+    }
+
+    @if (showTrainingInputs()) {
+      <div class="statistics-field statistics-dates">
+        <div>
+          <label class="form-label mb-1" [for]="'statistics-field-trainings-' + category()">
+            {{ "plots.label.fieldTrainings" | translate }}
+          </label>
+          <input
+            class="form-control"
+            type="text"
+            placeholder="2026-01-20, 2026-03-05"
+            [id]="'statistics-field-trainings-' + category()"
+            [ngModel]="fieldTrainings()"
+            (ngModelChange)="fieldTrainings.set($event)"
+          />
+        </div>
+        <div>
+          <label class="form-label mb-1" [for]="'statistics-virtual-trainings-' + category()">
+            {{ "plots.label.virtualTrainings" | translate }}
+          </label>
+          <input
+            class="form-control"
+            type="text"
+            placeholder="2026-01-15, 2026-02-10"
+            [id]="'statistics-virtual-trainings-' + category()"
+            [ngModel]="virtualTrainings()"
+            (ngModelChange)="virtualTrainings.set($event)"
+          />
+        </div>
+        <div class="form-text statistics-span">{{ "plots.hint.trainings" | translate }}</div>
+      </div>
+    }
+  </fieldset>
+</div>
+
+@if (errorMessage(); as error) {
+  <div class="alert alert-danger" role="alert">{{ error }}</div>
+}
+
+@if (showProgress()) {
+  <div class="statistics-progress" role="status" aria-live="polite">
+    <div class="statistics-progress-header">
+      <span>{{ "plots.label.loading" | translate }}</span>
+      <span>{{ progressPercent() }} %</span>
+    </div>
+    <div
+      class="progress"
+      role="progressbar"
+      [attr.aria-label]="'plots.label.loading' | translate"
+      [attr.aria-valuenow]="progressPercent()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="progress-bar progress-bar-striped progress-bar-animated" [style.width.%]="progressPercent()"></div>
+    </div>
+    <ul class="statistics-progress-sources">
+      @for (source of progress(); track source.source) {
+        <li [class.is-done]="source.done === source.total">
+          <i
+            class="ph"
+            [class.ph-check]="source.done === source.total"
+            [class.ph-spinner-gap]="source.done < source.total"
+          ></i>
+          {{ "plots.progress." + source.source | translate }}
+          <span class="text-muted">{{ source.done }}/{{ source.total }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+}
+
+<!-- 3. plots, 4. export -->
+<div class="statistics-results" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
+  @for (card of cards(); track card.plot.id) {
+    <app-statistics-plot
+      [plot]="card.plot"
+      [optionFor]="card.optionFor"
+      [message]="card.message"
+      [fileName]="fileName(card.plot)"
+    />
+  } @empty {
+    <p class="text-muted">{{ "plots.label.selectPlots" | translate }}</p>
+  }
+</div>

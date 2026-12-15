@@ -61,6 +61,11 @@ export class AlbinaObservationsService {
     );
   }
 
+  /** Observations of the date range as a stream, one emission per observation. */
+  getGenericObservations(dateRangeParams: DateRangeParams): Observable<GenericObservation> {
+    return this.getGenericObservations0(environment.apiBaseUrl + "../api_ext/observations", dateRangeParams);
+  }
+
   private getGenericObservations0(url: string, params = {}): Observable<GenericObservation> {
     return this.http.get<GenericObservation[]>(url, { params }).pipe(
       mergeAll(),

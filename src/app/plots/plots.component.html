@@ -1,0 +1,58 @@
+<div class="plots-page">
+  @if (authenticationService.getActiveRegion()?.enableLineaExport && authenticationService.isUserLoggedIn()) {
+    <tabset>
+      <tab [active]="activeTab() === 'lineaexport'" (selectTab)="showTab('lineaexport')">
+        <ng-template tabHeading>
+          <i class="ph ph-chart-line me-1"></i>
+          {{ "sidebar.lineaexport" | translate }}
+        </ng-template>
+        <div class="card">
+          <div class="card-body">
+            @if (activeTab() === "lineaexport") {
+              <app-linea-export></app-linea-export>
+            }
+          </div>
+        </div>
+      </tab>
+      <tab [active]="activeTab() === 'awsstats'" (selectTab)="showTab('awsstats')">
+        <ng-template tabHeading>
+          <i class="ph ph-magnifying-glass me-1"></i>
+          {{ "plots.title.microRegions" | translate }}
+        </ng-template>
+        <div class="card">
+          <div class="card-body">
+            @if (activeTab() === "awsstats") {
+              <app-statistics-workspace category="micro-region-level" />
+            }
+          </div>
+        </div>
+      </tab>
+      <tab [active]="activeTab() === 'yearlystats'" (selectTab)="showTab('yearlystats')">
+        <ng-template tabHeading>
+          <i class="ph ph-chart-bar me-1"></i>
+          {{ "plots.title.regions" | translate }}
+        </ng-template>
+        <div class="card">
+          <div class="card-body">
+            @if (activeTab() === "yearlystats") {
+              <app-statistics-workspace category="region-level" />
+            }
+          </div>
+        </div>
+      </tab>
+      <tab [active]="activeTab() === 'incidents'" (selectTab)="showTab('incidents')">
+        <ng-template tabHeading>
+          <i class="ph ph-warning me-1"></i>
+          {{ "plots.title.incidents" | translate }}
+        </ng-template>
+        <div class="card">
+          <div class="card-body">
+            @if (activeTab() === "incidents") {
+              <app-statistics-workspace category="incident-level" />
+            }
+          </div>
+        </div>
+      </tab>
+    </tabset>
+  }
+</div>

@@ -6,7 +6,7 @@ import { ForecastComponent } from "./forecast.component";
 
 export interface ModellingRouteData {
   title: string;
-  modelling: "geosphere" | "snowpack" | "awsome" | "graphics";
+  modelling: "geosphere" | "snowpack" | "awsome" | "plots";
 }
 
 export default [

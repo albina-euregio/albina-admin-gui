@@ -41,7 +41,7 @@
     "lineaexport": "LINEA",
     "awsstats": "LWD-Statistiken",
     "yearlystats": "Jahresstatistiken",
-    "graphics": "Grafiken",
+    "plots": "Grafiken",
     "icon": "Wetter"
   },
   "weather": {

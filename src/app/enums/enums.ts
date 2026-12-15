@@ -20,6 +20,17 @@ export const WarnLevel = {
   [DangerRating.very_high]: 5,
 };
 
+/** Official EAWS danger rating colours. */
+export const DANGER_RATING_COLORS = {
+  [DangerRating.low]: "#CCFF66",
+  [DangerRating.moderate]: "#FFFF00",
+  [DangerRating.considerable]: "#FF9900",
+  [DangerRating.high]: "#FF0000",
+  [DangerRating.very_high]: "#000000",
+  [DangerRating.missing]: "#969696",
+  [DangerRating.no_snow]: "#A0522D", // TODO use correct color
+} as const;
+
 /**
  * Core Zones
  * The published danger level always applies to the core zone (marked in blue) — the area where avalanche danger is highest. The core zone includes the elevation range (in meters above sea level) and the aspect (the slope's orientation, e.g., north aspect: a slope facing north).

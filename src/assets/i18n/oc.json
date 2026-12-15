@@ -41,7 +41,7 @@
     "lineaexport": "LINEA",
     "awsstats": "Estadistiques d'AWS",
     "yearlystats": "Estadistiques annaus",
-    "graphics": "Grafics",
+    "plots": "Grafics",
     "icon": "Temps atmosferic"
   },
   "weather": {

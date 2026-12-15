@@ -41,7 +41,7 @@
     "lineaexport": "LINEA",
     "awsstats": "Statistiques SPA",
     "yearlystats": "Statistiques annuelles",
-    "graphics": "Graphiques",
+    "plots": "Graphiques",
     "icon": "Météo"
   },
   "weather": {

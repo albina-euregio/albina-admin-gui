@@ -39,9 +39,7 @@
     "snowpack": "SNOWPACK",
     "geosphere": "GeoSphere",
     "lineaexport": "LINEA",
-    "awsstats": "AWS Stats",
-    "yearlystats": "Yearly Stats",
-    "graphics": "Graphics",
+    "plots": "Plots",
     "icon": "Weather"
   },
   "weather": {
@@ -1628,67 +1626,17 @@
   },
   "lineaexport": {
     "searchfieldplaceholder": "Search stations...",
-    "hint": "Press Enter to add"
-  },
-  "awsstats": {
-    "title": "AWS statistics",
-    "label": {
-      "loading": "Loading data...",
-      "startDate": "Start date",
-      "endDate": "End date",
-      "selectWeatherStation": "Select weather station",
-      "selectMicroRegions": "Select micro-regions",
-      "clearselection": "Clear selection",
-      "noMicroRegionsSelected": "none",
-      "last7days": "Last 7 days",
-      "last30days": "Last 30 days",
-      "last90days": "Last 90 days",
-      "loadData": "Load data",
-      "charttypes": "Chart types"
-    },
-    "charts": {
-      "aws-observations": "AWS observations",
-      "aws-danger-rating": "Danger rating",
-      "aws-danger-rating-altitude": "Danger rating by altitude",
-      "aws-avalanche-activity-index": "Avalanche activity index",
-      "aws-danger-rating-danger-source-variants": "Danger source variants",
-      "aws-danger-source-variants-matrix-parameter-stability": "Danger source variants stability",
-      "aws-danger-source-variants-matrix-parameter-frequency": "Danger source variants frequency",
-      "aws-danger-source-variants-matrix-parameter-avalanche-size": "Danger source variants avalanche size"
-    },
-    "error": {
-      "startDateBeforeEndDate": "Start date must be before or equal to end date.",
-      "failedLoadData": "Failed to load data for selected date range.",
-      "startDateEndDateRequired": "Start date and end date are required."
-    }
-  },
-  "yearlystats": {
-    "title": "Yearly Statistics",
-    "label": {
-      "startDate": "Start date",
-      "endDate": "End date",
-      "loaddata": "Load data",
-      "last90Days": "Last 90 days",
-      "last180Days": "Last 180 days",
-      "currentSeason": "Current season",
-      "regionCode": "Region code",
-      "allRegions": "ALL",
-      "virtualTrainings": "Virtual trainings (dates)",
-      "fieldTrainings": "Field trainings (dates)",
-      "dangerRatingReference": "Danger rating reference"
-    },
-    "charts": {
-      "aws-danger-rating-micro-regions-bars": "AWS Danger Rating - Micro Regions - Bars",
-      "aws-danger-rating-micro-regions": "AWS Danger Rating - Micro Regions",
-      "aws-danger-rating-distribution": "AWS Danger Rating - Distribution",
-      "aws-danger-pattern-micro-regions": "AWS Danger Pattern - Micro Regions",
-      "aws-avalanche-problem-micro-regions": "AWS Avalanche Problem - Micro Regions",
-      "aws-products": "AWS Products",
-      "aws-stress-level": "Team Stress Level"
-    },
-    "hint": {
-      "dangerRatingReference": "Reference values for a danger rating distribution over different seasons, shown in grey",
-      "dateChange": "After changing the date, the 'Load data' button must be pressed."
+    "hint": "Press Enter to add",
+    "filterLabel": "Only stations with:",
+    "parameter": {
+      "snowHeight": "Snow height",
+      "precipitation": "Precipitation",
+      "temperature": "Air temperature",
+      "snowSurfaceTemperature": "Snow surface temperature",
+      "humidity": "Humidity",
+      "wind": "Wind",
+      "radiation": "Radiation",
+      "pressure": "Air pressure"
     }
   },
   "zodForm": {
@@ -1700,6 +1648,223 @@
     "issue": {
       "title": "Bug report",
       "description": "## Description\n\nPlease provide a detailed description of the bug including screenshots if possible."
+    }
+  },
+  "plots": {
+    "title": {
+      "microRegions": "Micro-region plots",
+      "regions": "Region-level plots",
+      "incidents": "Incident plots"
+    },
+    "label": {
+      "startDate": "Start date",
+      "endDate": "End date",
+      "loadData": "Load data",
+      "loadDataFirst": "Please load data to show chart",
+      "loading": "Loading data…",
+      "lastDays": "Last {{days}} days",
+      "currentSeason": "Current season",
+      "lastSeason": "Last season",
+      "plots": "Plots",
+      "microRegions": "Micro-regions",
+      "noMicroRegionsSelected": "none",
+      "clearSelection": "Clear selection",
+      "weatherStation": "Weather station",
+      "precipitationOnly": "Precipitation",
+      "precipitationOnlyHint": "Show only stations with precipitation data",
+      "regions": "Regions",
+      "allRegions": "All",
+      "fieldTrainings": "Field trainings (dates)",
+      "virtualTrainings": "Virtual trainings (dates)",
+      "dangerRatingReference": "Danger rating reference (%)",
+      "style": "Style",
+      "exportTitle": "Export title",
+      "showRegionNumbers": "Show numbers in regions",
+      "copyPng": "Copy PNG",
+      "copied": "Copied",
+      "noData": "No data available for the selected period.",
+      "selectPlots": "Select at least one plot and load the data.",
+      "requiresMicroRegions": "Requires {{min}}–{{max}} selected micro-regions",
+      "requiresOneMicroRegion": "Requires exactly one selected micro-region",
+      "requiresUserRegion": "Only available for your own region ({{region}})",
+      "markFatalities": "Mark fatal accidents"
+    },
+    "hint": {
+      "dateChange": "Press 'Load data' to apply the changed dates.",
+      "dangerRatingReference": "Reference distribution of the highest danger ratings over several seasons, shown in grey.",
+      "trainings": "Dates separated by comma, e.g. 2026-01-15, 2026-02-10",
+      "markFatalities": "Shows avalanches with fatalities as grey points."
+    },
+    "error": {
+      "startDateEndDateRequired": "Start date and end date are required.",
+      "startDateBeforeEndDate": "Start date must be before or equal to end date.",
+      "failedLoadData": "Failed to load data for the selected period.",
+      "export": "Export failed: {{message}}"
+    },
+    "style": {
+      "screen": "Screen",
+      "pptx": "PowerPoint (16:9)",
+      "blog": "Blog (750 px)",
+      "a4-portrait": "DIN A4 (text width)"
+    },
+    "plots": {
+      "observations": {
+        "title": "Observations",
+        "description": "Number of observations and avalanches per day. If a weather station is selected, its daily precipitation is shown as well."
+      },
+      "observations-micro-regions": {
+        "title": "Observations per micro-region",
+        "description": "Total number of observations per micro-region in the selected period. Shows the micro-regions selected on the map, or all of them if none is selected."
+      },
+      "avalanche-activity-index": {
+        "title": "Avalanche activity index",
+        "description": "Avalanche activity index (sum of avalanches weighted by size: 0.01, 0.1, 1, 10, 100) and the number of avalanches per trigger type and day."
+      },
+      "danger-rating": {
+        "title": "Danger rating",
+        "description": "Highest danger rating per day, one line per selected micro-region (or all bulletins if none is selected)."
+      },
+      "danger-rating-altitude": {
+        "title": "Danger rating by elevation",
+        "description": "Danger rating per elevation band and day for one micro-region. AM/PM ratings are shown as half days."
+      },
+      "danger-rating-danger-source-variants": {
+        "title": "Danger rating of danger sources",
+        "description": "Danger rating (incl. modificator) of the active and dormant analysis variants per danger source for one micro-region."
+      },
+      "danger-source-variants-stability": {
+        "title": "Snowpack stability of danger sources",
+        "description": "Snowpack stability slider value of the active and dormant analysis variants per danger source for one micro-region."
+      },
+      "danger-source-variants-frequency": {
+        "title": "Frequency of danger sources",
+        "description": "Frequency slider value of the active and dormant analysis variants per danger source for one micro-region."
+      },
+      "danger-source-variants-avalanche-size": {
+        "title": "Avalanche size of danger sources",
+        "description": "Avalanche size slider value of the active and dormant analysis variants per danger source for one micro-region."
+      },
+      "danger-rating-micro-regions-bars": {
+        "title": "Danger rating by micro-regions",
+        "description": "Share of micro-regions per highest danger rating and day for the selected regions, as stacked bars."
+      },
+      "danger-rating-micro-regions": {
+        "title": "Danger rating by micro-regions (lines)",
+        "description": "Share of micro-regions per highest danger rating and day for the selected regions, as lines."
+      },
+      "danger-rating-distribution": {
+        "title": "Danger rating distribution",
+        "description": "Distribution of the highest danger rating of all bulletins of the selected period, compared to a reference distribution."
+      },
+      "danger-pattern-micro-regions": {
+        "title": "Danger patterns by micro-regions",
+        "description": "Share of micro-regions per danger pattern (DP1–DP10) and day, as heatmap."
+      },
+      "avalanche-problem-micro-regions": {
+        "title": "Avalanche problems by micro-regions",
+        "description": "Share of micro-regions per avalanche problem and day, as heatmap."
+      },
+      "products": {
+        "title": "Products",
+        "description": "Bulletins, field trainings, virtual trainings and blog posts per day for the selected regions."
+      },
+      "stress-level": {
+        "title": "Team stress level",
+        "description": "Anonymized stress level of the forecasters of your region per day, together with the highest danger rating."
+      },
+      "incidents-map": {
+        "title": "Recorded avalanches",
+        "subtitle": "{{count}} avalanches, {{fatal}} with fatalities · micro-regions: avalanches / people involved",
+        "description": "Avalanches of the incident database in the selected period. The point size shows the number of people involved (1 to 5 or more), fatal accidents can be marked in grey. Micro-regions are labelled with their total number of avalanches and people involved. Shows the micro-regions selected on the map, or all of them if none is selected."
+      }
+    },
+    "axis": {
+      "dangerRating": "Danger rating",
+      "elevation": "Elevation (m)",
+      "snowpackStability": "Snowpack stability",
+      "frequency": "Frequency",
+      "avalancheSize": "Avalanche size",
+      "avalancheActivityIndex": "Avalanche activity index",
+      "avalancheCount": "Avalanches",
+      "count": "Count",
+      "precipitation": "Precipitation (mm)",
+      "affectedMicroRegions": "Affected micro-regions",
+      "dangerPatterns": "Danger patterns",
+      "avalancheProblems": "Avalanche problems",
+      "products": "Warning service activities",
+      "stressLevel": "Stress level",
+      "distribution": "Distribution"
+    },
+    "series": {
+      "highestDangerRating": "Highest danger rating",
+      "unknown": "Unknown",
+      "avalancheActivityIndex": "Avalanche activity index",
+      "trigger": {
+        "spontaneous": "Spontaneous",
+        "artificial": "Artificial",
+        "unknown": "Unknown trigger"
+      },
+      "observations": "Observations",
+      "avalanches": "Avalanches",
+      "precipitation": "Precipitation",
+      "bulletins": "Bulletins",
+      "fieldTrainings": "Field trainings",
+      "virtualTrainings": "Virtual trainings",
+      "blogs": "Blogs",
+      "forecaster": "Forecaster {{number}}",
+      "reference": "Reference",
+      "selectedPeriod": "Selected period",
+      "recordedAvalanches": "Recorded avalanches",
+      "fatalAccidents": "Fatal accidents",
+      "victims": "People involved",
+      "fatalities": "Fatalities"
+    },
+    "dangerRating": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "considerable": "Considerable",
+      "high": "High",
+      "very_high": "Very high"
+    },
+    "avalancheProblem": {
+      "new_snow": "New snow",
+      "wind_slab": "Wind slab",
+      "persistent_weak_layers": "Persistent weak layers",
+      "wet_snow": "Wet snow",
+      "gliding_snow": "Gliding snow",
+      "cornices": "Cornices",
+      "no_distinct_avalanche_problem": "No distinct avalanche problem"
+    },
+    "progress": {
+      "bulletins": "Bulletins (days)",
+      "observations": "Observations (2-week periods)",
+      "dangerSourceVariants": "Danger sources (days)",
+      "blogs": "Blogs (regions)",
+      "stress": "Stress levels",
+      "weather": "Weather station",
+      "microRegionOutlines": "Micro-region outlines",
+      "incidents": "Incidents (regions and seasons)"
+    },
+    "matrix": {
+      "snowpackStability": {
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor",
+        "very_poor": "Very poor"
+      },
+      "frequency": {
+        "none": "None",
+        "few": "Few",
+        "some": "Some",
+        "many": "Many"
+      },
+      "avalancheSize": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "very_large": "Very large",
+        "extreme": "Extreme"
+      }
     }
   }
 }
