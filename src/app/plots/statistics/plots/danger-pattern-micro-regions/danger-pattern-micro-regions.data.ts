@@ -8,7 +8,7 @@ export type DangerPattern = (typeof DANGER_PATTERNS)[number];
 
 export interface DangerPatternMicroRegionsData {
   timestamps: number[];
-  /** Share (%) of micro-regions per danger pattern (DP1–DP10) and day. */
+  /** Share (%) of the micro-regions with danger patterns per danger pattern (DP1–DP10) and day. */
   shares: Record<DangerPattern, number[]>;
 }
 
@@ -25,7 +25,6 @@ export function computeDangerPatternMicroRegions(
   data: StatisticsData,
   query: StatisticsQuery,
 ): DangerPatternMicroRegionsData {
-  return microRegionSharePerDay(data.bulletins, query.regionCodes, DANGER_PATTERNS, dangerPatterns, {
-    includeRegionsWithoutKeys: true,
-  });
+  // only some regions assign danger patterns: the others must not dilute the shares
+  return microRegionSharePerDay(data.bulletins, query.regionCodes, DANGER_PATTERNS, dangerPatterns);
 }
