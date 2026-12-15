@@ -33,6 +33,17 @@ test("variants without danger rating leave a gap", () => {
   expect(result.series).toEqual([{ name: "Old snow", values: [null] }]);
 });
 
+test("several variants of a danger source on one day: the highest danger rating", () => {
+  const variants = [
+    variant("2026-01-01", "Old snow", { dangerRating: "considerable", dangerRatingModificator: "equal" }),
+    variant("2026-01-01", "Old snow", { dangerRating: "high", dangerRatingModificator: "equal" }),
+    variant("2026-01-01", "Old snow", {}),
+    variant("2026-01-01", "Old snow", { dangerRating: "moderate", dangerRatingModificator: "equal" }),
+  ];
+  const result = plot.compute(data({ dangerSourceVariants: variants }), q);
+  expect(result.series).toEqual([{ name: "Old snow", values: [4] }]);
+});
+
 test("needs exactly one micro-region", () => {
   expect(plot.constraints?.microRegions).toEqual([1, 1]);
   expect(plot.isEmpty(plot.compute(data({ dangerSourceVariants }), query()))).toBe(true);

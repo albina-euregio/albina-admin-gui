@@ -35,6 +35,7 @@ export function relevantVariants(
 
 /**
  * Groups the relevant variants of a micro-region by day and danger source and extracts one value each.
+ * If a danger source has several variants on a day (e.g. for different aspects), the highest value is taken.
  */
 export function variantSeriesPerDay(
   variants: readonly DangerSourceVariantModel[],
@@ -47,7 +48,10 @@ export function variantSeriesPerDay(
     const day = dayTimestamp(variant.validUntil);
     if (day === null) continue;
     const byName = perDay.get(day) ?? new Map<string, number | null>();
-    byName.set(variant.dangerSource?.title || "–", value(variant) ?? null);
+    const name = variant.dangerSource?.title || "–";
+    const current = byName.get(name) ?? null;
+    const next = value(variant) ?? null;
+    byName.set(name, current === null ? next : next === null ? current : Math.max(current, next));
     perDay.set(day, byName);
   }
   const timestamps = [...perDay.keys()].sort((a, b) => a - b);
