@@ -89,9 +89,12 @@ export class StatisticsDataService {
           : EMPTY_STATISTICS_DATA.observations,
         required.has("dangerSourceVariants") ? this.loadDangerSourceVariants(query, progress) : [],
         required.has("blogs") ? this.loadBlogs(query, progress) : EMPTY_STATISTICS_DATA.blogs,
+        // stress levels of the team of the active region
         required.has("stress")
-          ? this.cached(["stress", startDate, endDate], progress.start("stress", 1), () =>
-              loadStress(this.userService, startDate, endDate),
+          ? this.cached(
+              ["stress", startDate, endDate, this.authenticationService.getActiveRegionId() ?? ""],
+              progress.start("stress", 1),
+              () => loadStress(this.userService, startDate, endDate),
             )
           : EMPTY_STATISTICS_DATA.stress,
         required.has("weather") && query.stationUrl
