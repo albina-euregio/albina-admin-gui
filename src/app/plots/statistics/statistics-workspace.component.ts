@@ -74,6 +74,10 @@ const DEFAULT_PLOTS: Record<PlotCategory, string[]> = {
   "incident-level": ["incidents-map"],
 };
 
+/** Index of the season data in the LINEA `dataURLs` of a station: week, season (winter), all. */
+const SEASON_DATA_URL_INDEX = 1;
+
+/** Used until the station listing is loaded, then selected on the map. */
 const DEFAULT_STATION = {
   id: "",
   name: "Axamer Lizum",
@@ -156,7 +160,7 @@ export class StatisticsWorkspaceComponent {
   protected readonly station = computed(() => {
     const station = this.stations().find((s) => s.id === this.stationId());
     return station
-      ? { name: station.properties.name || station.id, url: station.properties.dataURLs?.[1] ?? "" }
+      ? { name: station.properties.name || station.id, url: station.properties.dataURLs?.[SEASON_DATA_URL_INDEX] ?? "" }
       : DEFAULT_STATION;
   });
 
@@ -420,7 +424,14 @@ export class StatisticsWorkspaceComponent {
             this.renderStations();
             void this.refresh();
           });
-          this.stations.set(await this.graphicsService.loadLineaStations());
+          const stations = await this.graphicsService.loadLineaStations();
+          this.stations.set(stations);
+          if (!this.stationId()) {
+            const fallback = stations.find(
+              (station) => station.properties.dataURLs?.[SEASON_DATA_URL_INDEX] === DEFAULT_STATION.url,
+            );
+            if (fallback) this.stationId.set(fallback.id);
+          }
           this.renderStations();
           requestAnimationFrame(() => this.stationMapService.resize());
         }),
