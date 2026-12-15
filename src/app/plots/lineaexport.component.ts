@@ -65,7 +65,7 @@ export class LineaExportComponent implements AfterViewInit {
   selectedIds: string[] = [];
 
   private mapService = inject(StationMapService);
-  private graphicsService = inject(PlotsService);
+  private plotsService = inject(PlotsService);
 
   private searchTimeout: ReturnType<typeof setTimeout> | undefined;
   readonly stationsMap = viewChild<ElementRef<HTMLDivElement>>("stationsMap");
@@ -88,7 +88,7 @@ export class LineaExportComponent implements AfterViewInit {
   }
 
   async load() {
-    const stations = await this.graphicsService.loadLineaStations();
+    const stations = await this.plotsService.loadLineaStations();
     this.stations.push(...stations);
     this.applyParameterFilters();
   }

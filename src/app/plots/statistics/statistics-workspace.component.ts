@@ -113,7 +113,7 @@ interface PlotCard {
 export class StatisticsWorkspaceComponent {
   private readonly authenticationService = inject(AuthenticationService);
   private readonly dataService = inject(StatisticsDataService);
-  private readonly graphicsService = inject(PlotsService);
+  private readonly plotsService = inject(PlotsService);
   private readonly regionsService = inject(RegionsService);
   private readonly translateService = inject(TranslateService);
   protected readonly regionMapService = inject(RegionMapService);
@@ -424,7 +424,7 @@ export class StatisticsWorkspaceComponent {
             this.renderStations();
             void this.refresh();
           });
-          const stations = await this.graphicsService.loadLineaStations();
+          const stations = await this.plotsService.loadLineaStations();
           this.stations.set(stations);
           if (!this.stationId()) {
             const fallback = stations.find(

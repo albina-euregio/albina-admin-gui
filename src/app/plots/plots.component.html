@@ -1,4 +1,4 @@
-<div class="graphics-page">
+<div class="plots-page">
   @if (authenticationService.getActiveRegion()?.enableLineaExport && authenticationService.isUserLoggedIn()) {
     <tabset>
       <tab [active]="activeTab() === 'lineaexport'" (selectTab)="showTab('lineaexport')">

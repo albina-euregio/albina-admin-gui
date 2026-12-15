@@ -8,7 +8,7 @@ import { addStationLayer, StationLayerHandle, StationPoint } from "../map/statio
 import { RegionsService } from "../providers/regions-service/regions.service";
 
 /**
- * Component-owned MapLibre map showing weather-station circle markers (graphics view).
+ * Component-owned MapLibre map showing weather-station circle markers (plots view).
  * Replaces the Leaflet `LineaMapService`; composes the shared `src/app/map` helpers.
  */
 @Injectable()
