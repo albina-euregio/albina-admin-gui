@@ -573,21 +573,6 @@ export class BulletinsService {
     return from(trigger({ query, throwOnError: true })).pipe(map((res) => res.data));
   }
 
-  checkBulletins(date: [Date, Date], region: string) {
-    if (this.localStorageService.isTrainingEnabled) {
-      // TODO check bulletins from POST JSON
-    }
-    return from(
-      albinaApi.checkBulletins({
-        query: {
-          date: this.constantsService.getISOStringWithTimezoneOffset(date[0]),
-          region: region,
-        },
-        throwOnError: true,
-      }),
-    ).pipe(map((res) => res.data as string[]));
-  }
-
   getStressLevelColor(date: StressLevel["date"]) {
     const stress0 = this.stress[date];
     return !stress0
