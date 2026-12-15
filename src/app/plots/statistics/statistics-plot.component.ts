@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
   afterNextRender,
-  effect,
+  linkedSignal,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
@@ -52,11 +52,15 @@ export class StatisticsPlotComponent {
   protected readonly styleIds = PLOT_STYLE_IDS;
   protected readonly styleId = signal<PlotStyleId>("screen");
   protected readonly style = computed(() => PLOT_STYLES[this.styleId()]);
-  protected readonly exportTitle = signal(false);
+  /** Defaults to the preset, the user may toggle it. */
+  protected readonly exportTitle = linkedSignal(() => this.style().showTitle);
   protected readonly showRegionNumbers = signal(true);
+  /** The preview shows the tooltips of every preset; the export drops them. */
   protected readonly option = computed(() => {
     const optionFor = this.optionFor();
-    return optionFor ? applyPlotStyle(optionFor(this.styleId()), this.style(), { tooltip: true }) : null;
+    if (!optionFor) return null;
+    const style = { ...this.style(), showTitle: this.exportTitle() };
+    return applyPlotStyle(this.configureMap(optionFor(style.id)), style, { tooltip: true });
   });
   /** Re-creates the chart whenever the preset changes, since init options cannot be updated. */
   protected readonly charts = computed(() => [this.style()]);
@@ -87,30 +91,6 @@ export class StatisticsPlotComponent {
       const observer = new ResizeObserver(([entry]) => this.availableWidth.set(entry.contentRect.width));
       observer.observe(host);
       destroyRef.onDestroy(() => observer.disconnect());
-    });
-    effect(() => {
-      const showTitle = this.exportTitle();
-      this.showRegionNumbers();
-      const chart = this.chart;
-      if (!chart) return;
-      const optionFor = this.optionFor();
-      if (!optionFor) return;
-
-      const option = applyPlotStyle(
-        this.configureMap(optionFor(this.styleId())),
-        { ...this.style(), showTitle },
-        // the preview shows the tooltips of every preset; the export drops them
-        { tooltip: true },
-      );
-
-      chart.setOption(option, {
-        notMerge: false,
-        lazyUpdate: true,
-      });
-    });
-    effect(() => {
-      const style = this.style();
-      this.exportTitle.set(style.showTitle);
     });
   }
 
