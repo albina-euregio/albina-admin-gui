@@ -27,6 +27,7 @@ import { PlotsService } from "../plots.service";
 import { StationMapService } from "../station-map.service";
 import { loadStatisticsIcons } from "./core/icons";
 import type {
+  DataKey,
   PlotCategory,
   PlotDefinition,
   PlotRenderContext,
@@ -174,6 +175,8 @@ export class StatisticsWorkspaceComponent {
   /** Date range of the last load; filters are applied live on top of it. */
   private readonly loadedRange = signal<{ startDate: string; endDate: string } | null>(null);
   private readonly data = signal<StatisticsData | null>(null);
+  /** Sources contained in {@link data}; a plot that requires another one waits for the running load. */
+  private readonly loadedData = signal<ReadonlySet<DataKey>>(new Set());
   private readonly icons = signal<StatisticsIcons>({ dangerRating: {}, avalancheProblem: {} });
   private readonly lang = toSignal(
     this.translateService.onLangChange.pipe(
@@ -193,7 +196,7 @@ export class StatisticsWorkspaceComponent {
     return this.selectedPlots().map((plot) => {
       const unmet = this.unmetConstraint(plot);
       if (unmet) return { plot, optionFor: null, message: unmet };
-      if (!data || !range) {
+      if (!data || !range || plot.requires.some((key) => !this.loadedData().has(key))) {
         return {
           plot,
           optionFor: null,
@@ -269,7 +272,12 @@ export class StatisticsWorkspaceComponent {
       this.errorMessage.set(this.translateService.instant("plots.error.startDateBeforeEndDate"));
       return;
     }
-    this.loadedRange.set({ startDate, endDate });
+    const loaded = this.loadedRange();
+    if (loaded?.startDate !== startDate || loaded?.endDate !== endDate) {
+      // the data of another range must not be shown while loading
+      this.data.set(null);
+      this.loadedRange.set({ startDate, endDate });
+    }
     this.datesChanged.set(false);
     await this.refresh();
   }
@@ -303,7 +311,10 @@ export class StatisticsWorkspaceComponent {
 
   // ---- loading --------------------------------------------------------------
 
-  /** (Re)loads the data required by the selected plots for the last loaded range; cached requests are free. */
+  /**
+   * (Re)loads the data required by the selected plots for the last loaded range; cached requests are free.
+   * The previous data stays visible until the new data is there, so the charts are not torn down.
+   */
   private async refresh(): Promise<void> {
     const range = this.loadedRange();
     if (!range) return;
@@ -311,12 +322,16 @@ export class StatisticsWorkspaceComponent {
     this.loading.set(true);
     this.errorMessage.set(null);
     this.progress.set([]);
-    this.data.set(null);
     try {
-      const data = await this.dataService.load(this.requiredData(), this.baseQuery(range), (snapshot) => {
+      const required = this.requiredData();
+      const data = await this.dataService.load(required, this.baseQuery(range), (snapshot) => {
         if (requestId === this.requestId) this.progress.set(snapshot);
       });
-      if (requestId === this.requestId) this.data.set(data);
+      if (requestId === this.requestId) {
+        this.data.set(data);
+        // trainings and the reference are entered by the user and always there
+        this.loadedData.set(new Set([...required, "trainings", "reference"]));
+      }
     } catch (error) {
       console.error("Failed to load statistics data", error);
       if (requestId === this.requestId) {
@@ -384,10 +399,10 @@ export class StatisticsWorkspaceComponent {
     await Promise.allSettled([
       regionHost &&
         this.regionMapService.initMap(regionHost).then(() => {
-          this.regionMapService.onSelectionChange(() => {
-            this.microRegions.set([...new Set(this.regionMapService.getSelectedRegions())]);
-            void this.refresh();
-          });
+          // micro-regions only filter the loaded data
+          this.regionMapService.onSelectionChange(() =>
+            this.microRegions.set([...new Set(this.regionMapService.getSelectedRegions())]),
+          );
           requestAnimationFrame(() => this.regionMapService.resize());
         }),
       stationHost &&
