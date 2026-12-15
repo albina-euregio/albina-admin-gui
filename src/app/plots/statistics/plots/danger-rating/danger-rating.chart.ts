@@ -20,7 +20,7 @@ export function dangerRatingOption(
       type: "line",
       name: microRegion ? context.regionName(microRegion) : context.translate("plots.series.highestDangerRating"),
       color: seriesColor(index),
-      data: toPoints(daily.timestamps, daily.values),
+      data: toPoints(daily.timestamps, daily.values, query),
       showSymbol: daily.timestamps.length < 60,
       connectNulls: false,
     })),

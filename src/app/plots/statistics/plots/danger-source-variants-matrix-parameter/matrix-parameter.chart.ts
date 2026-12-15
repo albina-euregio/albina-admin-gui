@@ -46,7 +46,7 @@ export function matrixParameterOption(
       type: "line",
       name: series.name,
       color: seriesColor(index),
-      data: toPoints(data.timestamps, series.values),
+      data: toPoints(data.timestamps, series.values, query),
       showSymbol: data.timestamps.length < 60,
       markArea: index === 0 ? { silent: true, data: bands as never } : undefined,
     })),

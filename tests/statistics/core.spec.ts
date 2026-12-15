@@ -43,6 +43,21 @@ test.describe("time series helpers", () => {
     expect(toPoints([day("2026-01-01")], [4])).toEqual([[Date.parse("2026-01-01T12:00:00Z"), 4]]);
   });
 
+  test("toPoints fills every day of the range", () => {
+    const noon = (date: string) => Date.parse(`${date}T12:00:00Z`);
+    const range = { startDate: "2026-01-01", endDate: "2026-01-03" };
+    expect(toPoints([day("2026-01-01"), day("2026-01-03")], [4, 2], range, 0)).toEqual([
+      [noon("2026-01-01"), 4],
+      [noon("2026-01-02"), 0],
+      [noon("2026-01-03"), 2],
+    ]);
+    expect(toPoints([day("2026-01-02")], [3], range)).toEqual([
+      [noon("2026-01-01"), null],
+      [noon("2026-01-02"), 3],
+      [noon("2026-01-03"), null],
+    ]);
+  });
+
   test("currentSeason runs from 1 November to today, at most to 31 May", () => {
     expect(season(0, new Date(2026, 10, 15))).toEqual({ start: "2026-11-01", end: "2026-11-15" });
     expect(season(0, new Date(2027, 2, 3))).toEqual({ start: "2026-11-01", end: "2027-03-03" });

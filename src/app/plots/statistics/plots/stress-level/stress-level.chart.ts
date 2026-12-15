@@ -33,7 +33,7 @@ export function stressLevelOption(
         showSymbol: false,
         lineStyle: { width: 1.5 },
         tooltip: { valueFormatter: (value) => formatDangerLevel(value as number) },
-        data: toPoints(data.timestamps, data.dangerLevel),
+        data: toPoints(data.timestamps, data.dangerLevel, query),
       } satisfies LineSeriesOption,
       ...data.stress.map((values, index): LineSeriesOption => ({
         type: "line",
@@ -42,7 +42,7 @@ export function stressLevelOption(
         yAxisIndex: 1,
         showSymbol: false,
         lineStyle: { width: 0.75, opacity: 0.8 },
-        data: toPoints(data.timestamps, values),
+        data: toPoints(data.timestamps, values, query),
       })),
     ],
   };

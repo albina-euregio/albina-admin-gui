@@ -26,7 +26,7 @@ export function dangerRatingMicroRegionsOption(
       color: dangerStroke(level),
       showSymbol: false,
       areaStyle: { color: dangerColor(level), opacity: 0.15 },
-      data: toPoints(data.timestamps, data.shares[level]),
+      data: toPoints(data.timestamps, data.shares[level], query),
     })),
   };
 }

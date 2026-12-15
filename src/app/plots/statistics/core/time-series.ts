@@ -54,9 +54,24 @@ export function mergeSeries(series: readonly DailySeries[]): { timestamps: numbe
   return { timestamps, values };
 }
 
-/** Zips daily timestamps and values into ECharts `[x, y]` tuples, placed at noon (the middle of the day). */
-export function toPoints(timestamps: readonly number[], values: readonly (number | null)[]): [number, number | null][] {
-  return timestamps.map((t, i) => [t + DAY_MS / 2, values[i] ?? null]);
+/**
+ * Zips daily timestamps and values into ECharts `[x, y]` tuples, placed at noon (the middle of the day).
+ *
+ * With a `range`, every day of the range gets a point and days without a value get `fill`: `0` for counts,
+ * `null` for levels (a gap). Otherwise a line would connect the neighbouring days that have data.
+ */
+export function toPoints(
+  timestamps: readonly number[],
+  values: readonly (number | null)[],
+  range?: { startDate: string; endDate: string },
+  fill: number | null = null,
+): [number, number | null][] {
+  if (!range) return timestamps.map((t, i) => [t + DAY_MS / 2, values[i] ?? null]);
+  const byTime = new Map(timestamps.map((t, i) => [t, values[i] ?? null]));
+  return isoDateRange(range.startDate, range.endDate).map((date) => {
+    const t = Date.parse(`${date}T00:00:00Z`);
+    return [t + DAY_MS / 2, byTime.get(t) ?? fill];
+  });
 }
 
 /** Inclusive list of ISO dates (`YYYY-MM-DD`) between `start` and `end`. */

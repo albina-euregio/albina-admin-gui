@@ -31,7 +31,7 @@ export function observationsOption(
       yAxisIndex: 1,
       showSymbol: false,
       areaStyle: { opacity: 0.12 },
-      data: toPoints(data.timestamps, data.precipitation),
+      data: toPoints(data.timestamps, data.precipitation, query),
     });
   }
   return {

@@ -24,7 +24,7 @@ export function avalancheActivityIndexOption(
     z: 3,
     areaStyle: { opacity: 0.25 },
     showSymbol: false,
-    data: toPoints(data.timestamps, data.index),
+    data: toPoints(data.timestamps, data.index, query, 0),
   };
   const triggerSeries = TRIGGER_TYPES.map((trigger): BarSeriesOption => ({
     type: "bar",
