@@ -4,7 +4,10 @@ import { lastValueFrom } from "rxjs";
 
 import { isoDateRange, mapWithConcurrency } from "../core/time-series";
 
-/** Danger source variants of every day (17:00 Europe/Vienna) for the given region. */
+/**
+ * Danger source variants valid for every day in the range for the given region. The variants for day D
+ * are valid from D-1 17:00 (Europe/Vienna) to D 17:00, so they are requested with the previous date.
+ */
 export async function loadDangerSourceVariants(
   dangerSourcesService: DangerSourcesService,
   startDate: string,
@@ -16,8 +19,9 @@ export async function loadDangerSourceVariants(
   const dates = isoDateRange(startDate, endDate).map(
     (date) =>
       new Date(
-        Temporal.PlainDate.from(date).toZonedDateTime({ plainTime: "17:00:00", timeZone: "Europe/Vienna" })
-          .epochMilliseconds,
+        Temporal.PlainDate.from(date)
+          .subtract({ days: 1 })
+          .toZonedDateTime({ plainTime: "17:00:00", timeZone: "Europe/Vienna" }).epochMilliseconds,
       ),
   );
   const perDay = await mapWithConcurrency(dates, 6, async (date) => {

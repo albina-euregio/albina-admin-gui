@@ -10,7 +10,10 @@ export function bulletinRequestCount(startDate: string, endDate: string, regionC
   return regionCodes.length ? isoDateRange(startDate, endDate).length : 0;
 }
 
-/** Published bulletins (CAAML v6) of every day in the range, at most 6 requests in parallel. */
+/**
+ * Published bulletins (CAAML v6) valid for every day in the range, at most 6 requests in parallel.
+ * The bulletin for day D is valid from D-1 17:00 to D 17:00, so it is requested with the previous date.
+ */
 export async function loadBulletins(
   bulletinsService: BulletinsService,
   startDate: string,
@@ -20,7 +23,7 @@ export async function loadBulletins(
   onStep: () => void = () => undefined,
 ): Promise<Bulletin[]> {
   if (!regionCodes.length) return [];
-  const dates = isoDateRange(startDate, endDate).map((date) => Temporal.PlainDate.from(date));
+  const dates = isoDateRange(startDate, endDate).map((date) => Temporal.PlainDate.from(date).subtract({ days: 1 }));
   const perDay = await mapWithConcurrency(dates, 6, async (date) => {
     const bulletins = await lastValueFrom(bulletinsService.loadBulletinsForDate(date, [...regionCodes], lang), {
       defaultValue: [],

@@ -93,4 +93,16 @@ test.describe("loaders report their steps", () => {
     expect(steps).toBe(10);
     expect(bulletins).toHaveLength(10);
   });
+
+  test("bulletins: the bulletin for a day is requested with the previous date (valid from 17:00)", async () => {
+    const requested: string[] = [];
+    const service = {
+      loadBulletinsForDate: (date: Temporal.PlainDate) => {
+        requested.push(date.toString());
+        return of([]);
+      },
+    } as unknown as BulletinsService;
+    await loadBulletins(service, "2026-01-01", "2026-01-03", ["AT-07"], "en");
+    expect(requested.sort()).toEqual(["2025-12-31", "2026-01-01", "2026-01-02"]);
+  });
 });
