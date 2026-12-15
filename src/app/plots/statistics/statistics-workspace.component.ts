@@ -225,7 +225,7 @@ export class StatisticsWorkspaceComponent {
     const destroyRef = inject(DestroyRef);
     loadStatisticsIcons().then((icons) => this.icons.set(icons));
     afterNextRender(() => {
-      this.applyQuickRange(this.quickRanges().at(-1)!, false);
+      void this.applyQuickRange(this.quickRanges().at(-1)!, false);
       if (this.hasRegionMap()) {
         void this.initMaps();
       }
@@ -249,14 +249,18 @@ export class StatisticsWorkspaceComponent {
     void this.refresh();
   }
 
-  protected applyQuickRange(range: QuickRange, load = true): void {
+  protected async applyQuickRange(range: QuickRange, load = true): Promise<void> {
     const { start, end } =
       range.days === "season" ? season() : range.days === "lastSeason" ? season(1) : lastDays(range.days);
     this.startDate.set(start);
     this.endDate.set(end);
-    // only highlight the range once its data is loaded
-    this.activeQuickRange.set(load ? range.id : null);
-    if (load) void this.loadData();
+    this.activeQuickRange.set(null);
+    if (!load) return;
+    await this.loadData();
+    // only highlight the range once its data is loaded and the dates were not changed meanwhile
+    if (!this.errorMessage() && this.startDate() === start && this.endDate() === end) {
+      this.activeQuickRange.set(range.id);
+    }
   }
 
   protected onDateChanged(which: "start" | "end", value: string): void {
