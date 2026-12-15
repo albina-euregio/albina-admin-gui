@@ -145,6 +145,10 @@ export class StatisticsWorkspaceComponent {
   protected readonly fieldTrainings = signal("");
   protected readonly virtualTrainings = signal("");
   protected readonly dangerRatingReference = signal("19, 42, 37, 2.2, 0.1");
+  // parsed values only change once an entry is complete, so the plots are not recomputed on every keystroke
+  private readonly fieldTrainingDates = computed(() => parseDates(this.fieldTrainings()), { equal: arrayEqual });
+  private readonly virtualTrainingDates = computed(() => parseDates(this.virtualTrainings()), { equal: arrayEqual });
+  private readonly referenceValues = computed(() => parseNumbers(this.dangerRatingReference()), { equal: arrayEqual });
 
   protected readonly stations = signal<Feature[]>([]);
   protected readonly stationId = signal(DEFAULT_STATION.id);
@@ -349,9 +353,9 @@ export class StatisticsWorkspaceComponent {
       microRegions: this.microRegions(),
       stationUrl: this.station().url,
       stationName: this.station().name,
-      fieldTrainings: parseDates(this.fieldTrainings()),
-      virtualTrainings: parseDates(this.virtualTrainings()),
-      dangerRatingReference: parseNumbers(this.dangerRatingReference()),
+      fieldTrainings: this.fieldTrainingDates(),
+      virtualTrainings: this.virtualTrainingDates(),
+      dangerRatingReference: this.referenceValues(),
       markFatalities: this.markFatalities(),
     };
   }
@@ -436,11 +440,12 @@ export class StatisticsWorkspaceComponent {
   }
 }
 
+/** ISO dates (`YYYY-MM-DD`); incomplete entries like `2026-01-2` are skipped while typing. */
 function parseDates(value: string): string[] {
   return value
     .split(/[\n,;]+/)
     .map((entry) => entry.trim())
-    .filter((entry) => entry && !Number.isNaN(Date.parse(entry)));
+    .filter((entry) => /^\d{4}-\d{2}-\d{2}$/.test(entry) && !Number.isNaN(Date.parse(entry)));
 }
 
 function parseNumbers(value: string): number[] {
@@ -448,4 +453,8 @@ function parseNumbers(value: string): number[] {
     .split(/[\n,;]+/)
     .map((entry) => Number.parseFloat(entry.trim()))
     .filter((entry) => Number.isFinite(entry));
+}
+
+function arrayEqual<T>(a: readonly T[], b: readonly T[]): boolean {
+  return a.length === b.length && a.every((value, i) => value === b[i]);
 }
