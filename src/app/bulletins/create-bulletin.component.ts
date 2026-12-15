@@ -1607,7 +1607,7 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
 
     this.mapService.updateAggregatedRegion(this.activeBulletin);
 
-    const isUpdate: boolean = this.activeBulletin.savedRegions.length !== 0; // save selected regions to active bulletin
+    const isUpdate: boolean = this.activeBulletin.getSavedAndPublishedRegions().length !== 0; // save selected regions to active bulletin
     const regions = this.mapService.getSelectedRegions();
 
     let newRegionsHit = false;
@@ -1816,7 +1816,7 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
     event.stopPropagation();
     this.showNewBulletinModal = false;
     this.editRegions = false;
-    if (bulletin !== undefined && bulletin.savedRegions.length === 0) {
+    if (bulletin !== undefined && bulletin.getSavedAndPublishedRegions().length === 0) {
       this.delBulletin(bulletin);
       this.activeBulletin = undefined;
     } else {
