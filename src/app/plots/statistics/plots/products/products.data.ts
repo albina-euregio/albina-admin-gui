@@ -1,6 +1,6 @@
 import { bulletinDay, bulletinsInRegions, matchesRegion } from "../../core/bulletins";
 import type { StatisticsData, StatisticsQuery } from "../../core/plot-definition";
-import { countPerDay, mergeSeries } from "../../core/time-series";
+import { countPerDay, localDayTimestamp, mergeSeries } from "../../core/time-series";
 
 export interface ProductsData {
   timestamps: number[];
@@ -17,7 +17,7 @@ export function computeProducts(data: StatisticsData, query: StatisticsQuery): P
     countPerDay(bulletinsInRegions(data.bulletins, query.regionCodes), bulletinDay),
     countPerDay(query.fieldTrainings, (date) => date),
     countPerDay(query.virtualTrainings, (date) => date),
-    ...blogs.map((blog) => countPerDay(blog.blogItems, (item) => item.published)),
+    ...blogs.map((blog) => countPerDay(blog.blogItems, (item) => localDayTimestamp(item.published))),
   ]);
   const [bulletins, fieldTrainings, virtualTrainings, ...blogValues] = values;
   return {

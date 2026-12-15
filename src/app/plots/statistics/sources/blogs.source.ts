@@ -16,8 +16,9 @@ export async function loadBlogs(
   regionCodes: readonly string[],
   onStep: () => void = () => undefined,
 ): Promise<BlogData[]> {
-  const start = Date.parse(`${startDate}T00:00:00.000Z`);
-  const end = Date.parse(`${endDate}T23:59:59.999Z`);
+  // local days, like the observations
+  const start = Date.parse(`${startDate}T00:00:00.000`);
+  const end = Date.parse(`${endDate}T23:59:59.999`);
   if (Number.isNaN(start) || Number.isNaN(end) || start > end) return [];
   const blogs = await Promise.all(
     regionCodes.map(async (regionCode) => {

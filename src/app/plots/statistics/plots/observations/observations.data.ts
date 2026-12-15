@@ -1,6 +1,6 @@
 import { matchesRegion } from "../../core/bulletins";
 import type { StatisticsData, StatisticsObservation, StatisticsQuery } from "../../core/plot-definition";
-import { countPerDay, mergeSeries } from "../../core/time-series";
+import { countPerDay, localDayTimestamp, mergeSeries } from "../../core/time-series";
 
 export interface ObservationsData {
   timestamps: number[];
@@ -15,7 +15,7 @@ export function computeObservations(data: StatisticsData, query: StatisticsQuery
   const observations = data.observations.filter(
     (observation) => query.microRegions.length === 0 || matchesRegion(observation.region ?? "", query.microRegions),
   );
-  const eventDate = (observation: StatisticsObservation) => observation.eventDate;
+  const eventDate = (observation: StatisticsObservation) => localDayTimestamp(observation.eventDate);
   const weather = data.weather?.timestamps.length ? data.weather : null;
   const { timestamps, values } = mergeSeries([
     countPerDay(observations, eventDate),

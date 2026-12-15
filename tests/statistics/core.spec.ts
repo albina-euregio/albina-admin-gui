@@ -10,6 +10,7 @@ import {
   mapWithConcurrency,
   mergeSeries,
   season,
+  localDayTimestamp,
   toPoints,
 } from "../../src/app/plots/statistics/core/time-series";
 import { toStatisticsIncident } from "../../src/app/plots/statistics/sources/incident-projection";
@@ -41,6 +42,12 @@ test.describe("time series helpers", () => {
 
   test("toPoints places daily values at noon", () => {
     expect(toPoints([day("2026-01-01")], [4])).toEqual([[Date.parse("2026-01-01T12:00:00Z"), 4]]);
+  });
+
+  test("localDayTimestamp is the UTC midnight of the local calendar day", () => {
+    expect(localDayTimestamp(new Date(2026, 0, 1, 0, 30).getTime())).toBe(Date.UTC(2026, 0, 1));
+    expect(localDayTimestamp(new Date(2026, 0, 1, 23, 30).toISOString())).toBe(Date.UTC(2026, 0, 1));
+    expect(localDayTimestamp("")).toBeNull();
   });
 
   test("toPoints fills every day of the range", () => {

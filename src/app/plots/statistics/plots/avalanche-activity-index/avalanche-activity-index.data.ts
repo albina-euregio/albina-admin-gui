@@ -1,6 +1,6 @@
 import { matchesRegion } from "../../core/bulletins";
 import type { StatisticsData, StatisticsObservation, StatisticsQuery } from "../../core/plot-definition";
-import { countPerDay, mergeSeries, sumPerDay } from "../../core/time-series";
+import { countPerDay, localDayTimestamp, mergeSeries, sumPerDay } from "../../core/time-series";
 
 /** Weight of one avalanche per size class (EAWS avalanche activity index). */
 export const AAI_WEIGHTS: Readonly<Record<number, number>> = { 1: 0.01, 2: 0.1, 3: 1, 4: 10, 5: 100 };
@@ -28,7 +28,7 @@ export function computeAvalancheActivityIndex(
 ): AvalancheActivityIndexData {
   const all = avalanches(data, query);
   const sized = all.filter((avalanche) => avalanche.avalancheSize !== null);
-  const eventDate = (observation: StatisticsObservation) => observation.eventDate;
+  const eventDate = (observation: StatisticsObservation) => localDayTimestamp(observation.eventDate);
   const { timestamps, values } = mergeSeries([
     sumPerDay(sized, eventDate, (avalanche) => AAI_WEIGHTS[avalanche.avalancheSize!] ?? 0),
     ...TRIGGER_TYPES.map((trigger) =>

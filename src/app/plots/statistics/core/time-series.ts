@@ -14,6 +14,17 @@ export function dayTimestamp(value: string | number | Date | null | undefined): 
   return time - (((time % DAY_MS) + DAY_MS) % DAY_MS);
 }
 
+/**
+ * The local calendar day of a point in time, as UTC midnight timestamp like {@link dayTimestamp}.
+ * Observations, incidents and blog posts are requested by local days, so they are counted by local days too.
+ */
+export function localDayTimestamp(value: string | number | Date | null | undefined): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
 /** Counts entries per day. */
 export function countPerDay<T>(
   items: Iterable<T>,
