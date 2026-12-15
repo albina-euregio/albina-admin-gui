@@ -41,7 +41,7 @@
     "lineaexport": "LINEA",
     "awsstats": "Statistiche servizi valanghe",
     "yearlystats": "Statistiche annuali",
-    "graphics": "Grafici",
+    "plots": "Grafici",
     "icon": "Meteo"
   },
   "weather": {
