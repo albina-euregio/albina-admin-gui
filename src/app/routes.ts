@@ -68,6 +68,9 @@ export default [
     canActivate: [AuthGuard],
     loadChildren: () => import("./plots/routes"),
   },
+  // the plots were formerly called graphics
+  { path: "graphics", redirectTo: "plots" },
+  { path: "graphics/:tab", redirectTo: "plots/:tab" },
   {
     path: "icon",
     title: "sidebar.icon",
