@@ -39,9 +39,7 @@
     "snowpack": "SNOWPACK",
     "geosphere": "GeoSphere",
     "lineaexport": "LINEA",
-    "awsstats": "Estadísticas de AWS",
-    "yearlystats": "Estadísticas anuales",
-    "plots": "Gráficos",
+    "plots": "",
     "icon": "Tiempo atmosférico"
   },
   "weather": {
@@ -544,7 +542,9 @@
         "locationName": "Localización",
         "microregion": "Micro-regiones",
         "copyright": "Copyright",
-        "date": "Fecha"
+        "date": "Fecha",
+        "uploadError": "",
+        "dropHint": ""
       },
       "placeholder": {
         "notes": "Escribir aquí..."
@@ -1628,67 +1628,17 @@
   },
   "lineaexport": {
     "searchfieldplaceholder": "Buscar estaciones...",
-    "hint": "Presionar Enter para agregar"
-  },
-  "awsstats": {
-    "title": "",
-    "label": {
-      "loading": "",
-      "startDate": "Fecha de inicio",
-      "endDate": "Fecha de finalización",
-      "selectWeatherStation": "Seleccionar la estación meteorológica",
-      "selectMicroRegions": "Seleccionar micro-regiones",
-      "clearselection": "Borrar la selección",
-      "noMicroRegionsSelected": "ninguno",
-      "last7days": "Últimos 7 días",
-      "last30days": "Últimos 30 días",
-      "last90days": "Últimos 90 días",
-      "loadData": "Cargar los datos",
-      "charttypes": "Tipos de gráfico"
-    },
-    "charts": {
-      "aws-observations": "Observaciones AWS",
-      "aws-danger-rating": "Clasificación del peligro",
-      "aws-danger-rating-altitude": "Grado de peligro por altitud",
-      "aws-avalanche-activity-index": "Índice de actividad de aludes",
-      "aws-danger-rating-danger-source-variants": "Variantes de las fuentes de peligro",
-      "aws-danger-source-variants-matrix-parameter-stability": "Variantes de estabilidad de las fuentes de peligro",
-      "aws-danger-source-variants-matrix-parameter-frequency": "Frecuencia de las variantes de las fuentes de peligro",
-      "aws-danger-source-variants-matrix-parameter-avalanche-size": "Tamaño de los aludes de las variantes de las fuentes de peligro"
-    },
-    "error": {
-      "startDateBeforeEndDate": "La fecha de inicio debe ser anterior o igual a la fecha de finalización.",
-      "failedLoadData": "No se han podido cargar los datos para el intervalo de fechas seleccionado.",
-      "startDateEndDateRequired": "Es necesario indicar la fecha de inicio y la fecha de finalización."
-    }
-  },
-  "yearlystats": {
-    "title": "Estadísticas anuales",
-    "label": {
-      "startDate": "Fecha de inicio",
-      "endDate": "Fecha de finalización",
-      "loaddata": "Cargar los datos",
-      "last90Days": "Últimos 90 días",
-      "last180Days": "Últimos 180 días",
-      "currentSeason": "Temporada actual",
-      "regionCode": "Código de región",
-      "allRegions": "TODOS",
-      "virtualTrainings": "Formaciones virtuales (fechas)",
-      "fieldTrainings": "Formaciones de campo (fechas)",
-      "dangerRatingReference": ""
-    },
-    "charts": {
-      "aws-danger-rating-micro-regions-bars": "",
-      "aws-danger-rating-micro-regions": "",
-      "aws-danger-rating-distribution": "Grado de peligro AWS – Distribución",
-      "aws-danger-pattern-micro-regions": "Patrón de peligro AWS – micro-regiones",
-      "aws-avalanche-problem-micro-regions": "Problema de aludes AWS – micro-regiones",
-      "aws-products": "Productos AWS",
-      "aws-stress-level": "Nivel de estrés del equipo"
-    },
-    "hint": {
-      "dangerRatingReference": "Valores de referencia para la distribución del grado de peligro a lo largo de diferentes temporadas, representados en gris.",
-      "dateChange": "Después de cambiar la fecha, hay que pulsar el botón 'Cargar los datos'."
+    "hint": "Presionar Enter para agregar",
+    "filterLabel": "",
+    "parameter": {
+      "snowHeight": "",
+      "precipitation": "",
+      "temperature": "",
+      "snowSurfaceTemperature": "",
+      "humidity": "",
+      "wind": "",
+      "radiation": "",
+      "pressure": ""
     }
   },
   "zodForm": {
@@ -1700,6 +1650,223 @@
     "issue": {
       "title": "Informe de errores",
       "description": "## Descripción\n\nProporcionar una descripción detallada del error y, si es posible, adjuntar capturas de pantalla."
+    }
+  },
+  "plots": {
+    "title": {
+      "microRegions": "",
+      "regions": "",
+      "incidents": ""
+    },
+    "label": {
+      "startDate": "",
+      "endDate": "",
+      "loadData": "",
+      "loadDataFirst": "",
+      "loading": "",
+      "lastDays": "",
+      "currentSeason": "",
+      "lastSeason": "",
+      "plots": "",
+      "microRegions": "",
+      "noMicroRegionsSelected": "",
+      "clearSelection": "",
+      "weatherStation": "",
+      "precipitationOnly": "",
+      "precipitationOnlyHint": "",
+      "regions": "",
+      "allRegions": "",
+      "fieldTrainings": "",
+      "virtualTrainings": "",
+      "dangerRatingReference": "",
+      "style": "",
+      "exportTitle": "",
+      "showRegionNumbers": "",
+      "copyPng": "",
+      "copied": "",
+      "noData": "",
+      "selectPlots": "",
+      "requiresMicroRegions": "",
+      "requiresOneMicroRegion": "",
+      "requiresUserRegion": "",
+      "markFatalities": ""
+    },
+    "hint": {
+      "dateChange": "",
+      "dangerRatingReference": "",
+      "trainings": "",
+      "markFatalities": ""
+    },
+    "error": {
+      "startDateEndDateRequired": "",
+      "startDateBeforeEndDate": "",
+      "failedLoadData": "",
+      "export": ""
+    },
+    "style": {
+      "screen": "",
+      "pptx": "",
+      "blog": "",
+      "a4-portrait": ""
+    },
+    "plots": {
+      "observations": {
+        "title": "",
+        "description": ""
+      },
+      "observations-micro-regions": {
+        "title": "",
+        "description": ""
+      },
+      "avalanche-activity-index": {
+        "title": "",
+        "description": ""
+      },
+      "danger-rating": {
+        "title": "",
+        "description": ""
+      },
+      "danger-rating-altitude": {
+        "title": "",
+        "description": ""
+      },
+      "danger-rating-danger-source-variants": {
+        "title": "",
+        "description": ""
+      },
+      "danger-source-variants-stability": {
+        "title": "",
+        "description": ""
+      },
+      "danger-source-variants-frequency": {
+        "title": "",
+        "description": ""
+      },
+      "danger-source-variants-avalanche-size": {
+        "title": "",
+        "description": ""
+      },
+      "danger-rating-micro-regions-bars": {
+        "title": "",
+        "description": ""
+      },
+      "danger-rating-micro-regions": {
+        "title": "",
+        "description": ""
+      },
+      "danger-rating-distribution": {
+        "title": "",
+        "description": ""
+      },
+      "danger-pattern-micro-regions": {
+        "title": "",
+        "description": ""
+      },
+      "avalanche-problem-micro-regions": {
+        "title": "",
+        "description": ""
+      },
+      "products": {
+        "title": "",
+        "description": ""
+      },
+      "stress-level": {
+        "title": "",
+        "description": ""
+      },
+      "incidents-map": {
+        "title": "",
+        "subtitle": "",
+        "description": ""
+      }
+    },
+    "axis": {
+      "dangerRating": "",
+      "elevation": "",
+      "snowpackStability": "",
+      "frequency": "",
+      "avalancheSize": "",
+      "avalancheActivityIndex": "",
+      "avalancheCount": "",
+      "count": "",
+      "precipitation": "",
+      "affectedMicroRegions": "",
+      "dangerPatterns": "",
+      "avalancheProblems": "",
+      "products": "",
+      "stressLevel": "",
+      "distribution": ""
+    },
+    "series": {
+      "highestDangerRating": "",
+      "unknown": "",
+      "avalancheActivityIndex": "",
+      "trigger": {
+        "spontaneous": "",
+        "artificial": "",
+        "unknown": ""
+      },
+      "observations": "",
+      "avalanches": "",
+      "precipitation": "",
+      "bulletins": "",
+      "fieldTrainings": "",
+      "virtualTrainings": "",
+      "blogs": "",
+      "forecaster": "",
+      "reference": "",
+      "selectedPeriod": "",
+      "recordedAvalanches": "",
+      "fatalAccidents": "",
+      "victims": "",
+      "fatalities": ""
+    },
+    "dangerRating": {
+      "low": "",
+      "moderate": "",
+      "considerable": "",
+      "high": "",
+      "very_high": ""
+    },
+    "avalancheProblem": {
+      "new_snow": "",
+      "wind_slab": "",
+      "persistent_weak_layers": "",
+      "wet_snow": "",
+      "gliding_snow": "",
+      "cornices": "",
+      "no_distinct_avalanche_problem": ""
+    },
+    "progress": {
+      "bulletins": "",
+      "observations": "",
+      "dangerSourceVariants": "",
+      "blogs": "",
+      "stress": "",
+      "weather": "",
+      "microRegionOutlines": "",
+      "incidents": ""
+    },
+    "matrix": {
+      "snowpackStability": {
+        "good": "",
+        "fair": "",
+        "poor": "",
+        "very_poor": ""
+      },
+      "frequency": {
+        "none": "",
+        "few": "",
+        "some": "",
+        "many": ""
+      },
+      "avalancheSize": {
+        "small": "",
+        "medium": "",
+        "large": "",
+        "very_large": "",
+        "extreme": ""
+      }
     }
   }
 }
