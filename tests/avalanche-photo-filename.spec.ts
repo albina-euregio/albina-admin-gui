@@ -76,6 +76,14 @@ test.describe("parsePhotoFilename", () => {
     );
   });
 
+  test("matches decomposed (NFD) file names", () => {
+    const filename = "2026-01-05 Kühtai [Kühtai - Geigenkamm - Max Muster]_c.jpg".normalize("NFD");
+    expect(parsePhotoFilename(filename, isMicroRegion)).toMatchObject({
+      locationName: "Kühtai",
+      microRegion: "Kühtai - Geigenkamm",
+    });
+  });
+
   test("accepts micro region IDs", () => {
     expect(parsePhotoFilename("2026-01-05 Somewhere [AT-07-23 - Max Muster].jpg", isMicroRegion)).toMatchObject({
       microRegion: "AT-07-23",

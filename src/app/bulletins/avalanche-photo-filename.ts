@@ -35,6 +35,7 @@ export function parsePhotoFilename(
   isMicroRegion: (nameOrId: string) => boolean = () => false,
 ): PhotoFilenameMetadata {
   const name = filename
+    .normalize("NFC") // file names from macOS may be decomposed (NFD), unlike the region names
     .replace(/\.[^.\s]+$/, "") // extension
     .replace(/(?:_c|_copyright_resized)$/, "")
     .replace(/\s*\(\d+\)$/, "") // number, e.g. " (1)"
