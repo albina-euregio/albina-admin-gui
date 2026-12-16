@@ -432,7 +432,15 @@
         <!-- End danger description -->
 
         <!-- Photos -->
-        <accordion-group [isOpen]="accordionOpen.photos" (isOpenChange)="accordionChanged($event, 'photos')">
+        <accordion-group
+          [isOpen]="accordionOpen.photos"
+          (isOpenChange)="accordionChanged($event, 'photos')"
+          [class.avalanche-photos--droppable]="imageDragInProgress()"
+          [class.avalanche-photos--dragover]="photosSectionDragOver()"
+          (dragover)="onPhotosSectionDragOver($event)"
+          (dragleave)="onPhotosSectionDragLeave($event)"
+          (drop)="onPhotosSectionDrop($event)"
+        >
           <div accordion-heading class="accordion-header">
             <h2 class="accordion-header__title">
               <i class="accordion__arrow ph ph-caret-right"></i>
@@ -464,6 +472,23 @@
               [disabled]="disabled()"
               (updateBulletinOnServer)="updateBulletinOnServer()"
             ></app-avalanche-photo>
+            @if (canDropPhotos()) {
+              <!-- Dropping is handled by the photos section (onPhotosSectionDrop), clicking opens the file picker -->
+              <label
+                class="avalanche-photos__drop-area"
+                [class.avalanche-photos__drop-area--active]="imageDragInProgress()"
+              >
+                <i class="ph ph-upload-simple"></i>
+                {{ "bulletins.create.photos.dropHint" | translate }}
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  class="d-none"
+                  (change)="onPhotosDropAreaFilesSelected($event)"
+                />
+              </label>
+            }
           </div>
         </accordion-group>
         <!-- End photos -->

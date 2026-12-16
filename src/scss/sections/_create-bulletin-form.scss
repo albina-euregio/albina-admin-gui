@@ -147,6 +147,39 @@ $region-form-width: 512px;
   margin-top: auto;
 }
 
+// Photos section while an image is dragged over it (dropping creates a new photo entry)
+accordion-group.avalanche-photos--dragover {
+  outline: 2px dashed $primary;
+  outline-offset: -2px;
+
+  .avalanche-photos__drop-area {
+    border-color: $primary;
+    background: $primary-subtle;
+    color: $primary;
+  }
+}
+
+// Always shown below the photos: drop images here or click to pick files
+.avalanche-photos__drop-area {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: $space-2 0 0;
+  padding: $space-4;
+  border: 2px dashed $gray-400;
+  color: $gray-600;
+  cursor: pointer;
+
+  &:hover,
+  // An image is dragged somewhere over the page
+  &--active {
+    border-color: $primary;
+    color: $primary;
+  }
+}
+
 // Avalanche problems form
 .accordion-header__title {
   .form-check {
@@ -166,6 +199,16 @@ $region-form-width: 512px;
 
   accordion-group + accordion-group {
     margin-top: $space-2;
+  }
+
+  accordion-group.avalanche-photo--dragover {
+    border-color: $primary !important;
+    outline: 2px dashed $primary;
+    outline-offset: -2px;
+
+    .panel-heading {
+      background: $primary-subtle;
+    }
   }
 
   .panel-heading {
@@ -200,6 +243,41 @@ app-avalanche-photo-preview {
   display: flex;
   gap: $space-2;
   align-items: center;
+}
+
+.avalanche-photo-preview__thumbnail {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--bs-border-color, #ccc);
+  background: none;
+  cursor: zoom-in;
+  line-height: 0;
+
+  img {
+    height: $space-8;
+    width: $space-8;
+    object-fit: cover;
+  }
+}
+
+.avalanche-photo-preview__dialog {
+  padding: 0;
+  border: none;
+  max-width: 90vw;
+  max-height: 90vh;
+  background: none;
+  cursor: zoom-out;
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  img {
+    display: block;
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+  }
 }
 
 .avalanche-problem__preview {

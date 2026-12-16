@@ -1,8 +1,6 @@
-import { Component, inject, input, output, signal, ChangeDetectionStrategy } from "@angular/core";
+import { Component, inject, input, output, ChangeDetectionStrategy } from "@angular/core";
 import { TranslatePipe } from "@ngx-translate/core";
-import { BulletinsService } from "app/providers/bulletins-service/bulletins.service";
 import { RegionsService } from "app/providers/regions-service/regions.service";
-import { finalize } from "rxjs";
 
 import { BulletinPhotoModel } from "../models/bulletin-photo.model";
 
@@ -15,37 +13,39 @@ import { BulletinPhotoModel } from "../models/bulletin-photo.model";
 })
 export class AvalanchePhotoPreviewComponent {
   regionsService = inject(RegionsService);
-  bulletinsService = inject(BulletinsService);
 
   /** Set by the parent from `CreateBulletinComponent.isDisabled()`. */
   readonly disabled = input<boolean>(undefined);
   readonly photo = input<BulletinPhotoModel>(undefined);
+  /** Upload state is owned by `AvalanchePhotoComponent`, which also handles drag & drop. */
+  readonly uploading = input<boolean>(false);
+  /** Shown in the header until the next upload attempt. */
+  readonly uploadFailed = input<boolean>(false);
   readonly deleteAvalanchePhotoEvent = output<void>();
-  readonly uploadAvalanchePhotoEvent = output<void>();
-  readonly uploading = signal(false);
+  readonly photoFileSelectedEvent = output<File>();
+
+  openEnlarged(event: Event, dialog: HTMLDialogElement) {
+    event.stopPropagation();
+    dialog.showModal();
+  }
+
+  closeEnlarged(event: Event, dialog: HTMLDialogElement) {
+    // the dialog lives inside the accordion heading: don't toggle the accordion
+    event.stopPropagation();
+    dialog.close();
+  }
 
   deleteAvalanchePhoto(event: Event) {
     event.stopPropagation();
     this.deleteAvalanchePhotoEvent.emit();
   }
 
-  uploadAvalanchePhoto(event: Event) {
+  onPhotoFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = "";
-    if (!file) {
-      return;
+    if (file) {
+      this.photoFileSelectedEvent.emit(file);
     }
-    this.uploading.set(true);
-    this.bulletinsService
-      .uploadPhoto(file)
-      .pipe(finalize(() => this.uploading.set(false)))
-      .subscribe({
-        next: (uploaded) => {
-          this.photo().url = uploaded.url;
-          this.uploadAvalanchePhotoEvent.emit();
-        },
-        error: (error) => console.error("Failed to upload avalanche photo", error),
-      });
   }
 }

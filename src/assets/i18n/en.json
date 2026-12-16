@@ -542,7 +542,9 @@
         "locationName": "Location",
         "microregion": "Microregion",
         "copyright": "Copyright",
-        "date": "Date"
+        "date": "Date",
+        "uploadError": "The image could not be uploaded. Please try again.",
+        "dropHint": "Drop images here or click to add photos"
       },
       "placeholder": {
         "notes": "Write your notes here ..."

@@ -544,7 +544,8 @@
         "locationName": "Ort",
         "microregion": "Kleinstregion",
         "copyright": "Copyright",
-        "date": "Datum"
+        "date": "Datum",
+        "dropHint": "Bilder hier ablegen oder klicken, um Fotos hinzuzufügen"
       },
       "placeholder": {
         "notes": "Schreib deine Notizen hier ..."

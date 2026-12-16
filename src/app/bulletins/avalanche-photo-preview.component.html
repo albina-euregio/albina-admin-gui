@@ -1,7 +1,25 @@
 <div class="avalanche-photo-preview">
+  @if (photo().url) {
+    <button
+      type="button"
+      class="avalanche-photo-preview__thumbnail"
+      (click)="openEnlarged($event, enlargedDialog)"
+      title="{{ photo().url }}"
+    >
+      <img [src]="photo().url" alt="" loading="lazy" />
+    </button>
+    <dialog #enlargedDialog class="avalanche-photo-preview__dialog" (click)="closeEnlarged($event, enlargedDialog)">
+      <img [src]="photo().url" alt="" />
+    </dialog>
+  }
   <span class="text-truncate flex-grow-1 font-xs ms-1">
     <a [href]="photo().url" target="_blank" rel="noopener"> <i class="ph ph-image"></i> {{ photo().url }} </a>
   </span>
+  @if (uploadFailed()) {
+    <span class="font-s text-nowrap text-danger" role="alert">
+      <i class="ph ph-warning"></i> {{ "bulletins.create.photos.uploadError" | translate }}
+    </span>
+  }
   @if (photo().microRegionId) {
     <span class="font-s text-nowrap">
       <i class="ph ph-map-trifold"></i> {{ regionsService.getRegionName(photo().microRegionId) }}
@@ -31,6 +49,6 @@
     >
       <i class="ph" [class.ph-upload]="!uploading()" [class.ph-spinner]="uploading()"></i>
     </button>
-    <input #photoFileInput type="file" accept="image/*" class="d-none" (change)="uploadAvalanchePhoto($event)" />
+    <input #photoFileInput type="file" accept="image/*" class="d-none" (change)="onPhotoFileSelected($event)" />
   }
 </div>
