@@ -398,7 +398,7 @@ test("Update -> Resubmit -> Republish", async ({ page }) => {
   await expect(page.getByRole("dialog")).toMatchAriaSnapshot(`
     - dialog:
       - document:
-        - paragraph: Do you want to submit the bulletin?
+        - paragraph: "Do you want to submit the bulletin? Regions not rated: Central Karnian Alps, Ankogel Group, Goldberg Group, Saualpe"
         - button "Yes"
         - button "No"
   `);
@@ -415,7 +415,7 @@ test("Update -> Resubmit -> Republish", async ({ page }) => {
   await expect(page.getByRole("dialog")).toMatchAriaSnapshot(`
     - dialog:
       - document:
-        - paragraph: Do you want to publish the bulletin?
+        - paragraph: "Do you want to publish the bulletin? Regions not rated: Central Karnian Alps, Ankogel Group, Goldberg Group, Saualpe"
         - button "Yes"
         - button "No"
   `);
