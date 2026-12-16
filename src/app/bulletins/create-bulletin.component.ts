@@ -56,6 +56,7 @@ import { DangerRatingIconComponent } from "../shared/danger-rating-icon.componen
 import { NgxMousetrapDirective } from "../shared/mousetrap-directive";
 import { PublicationInProgressComponent } from "../shared/publication-in-progress.component";
 import { AvalancheBulletinComponent } from "./avalanche-bulletin.component";
+import { BulletinCheckIssue, checkBulletins } from "./bulletin-check";
 import { BulletinTextComponent } from "./bulletin-text.component";
 import { ModalConfirmComponent } from "./modal-confirm.component";
 import { ModalMediaFileComponent } from "./modal-media-file.component";
@@ -820,61 +821,64 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
     }
   }
 
-  check(event: Event, date: [Date, Date]) {
+  async check(event: Event) {
     event.stopPropagation();
-
-    this.bulletinsService.checkBulletins(date, this.authenticationService.getActiveRegionId()).subscribe(
-      (data) => {
-        let message =
-          "<b>" + this.translateService.instant("bulletins.table.checkBulletinsDialog.message") + "</b><br><br>";
-
-        if (data.length === 0) {
-          message += this.translateService.instant("bulletins.table.checkBulletinsDialog.ok");
-        } else {
-          for (const entry of data) {
-            if (entry === "missingDangerRating") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.missingDangerRating") + "<br>";
-            }
-            if (entry === "missingDangerRatingModificator") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingDangerRatingModificator") + "<br>";
-            }
-            if (entry === "missingRegion") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.missingRegion") + "<br>";
-            }
-            if (entry === "missingAvActivityHighlights") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingAvActivityHighlights") + "<br>";
-            }
-            if (entry === "missingAvActivityComment") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingAvActivityComment") + "<br>";
-            }
-            if (entry === "missingSnowpackStructureHighlights") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingSnowpackStructureHighlights") +
-                "<br>";
-            }
-            if (entry === "missingSnowpackStructureComment") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingSnowpackStructureComment") + "<br>";
-            }
-            if (entry === "pendingSuggestions") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.pendingSuggestions") + "<br>";
-            }
-            if (entry === "incompleteTranslation") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.incompleteTranslation");
-            }
-          }
-        }
-
-        this.openCheckBulletinsModal(message);
-      },
-      (error) => {
-        console.error("Bulletins could not be checked!", error);
-        this.openCheckBulletinsErrorModal(this.checkBulletinsErrorTemplate());
-      },
+    const issues = await this.checkInternBulletins();
+    if (!issues) return;
+    this.openCheckBulletinsModal(
+      this.bulletinCheckMessage(
+        "bulletins.table.checkBulletinsDialog.message",
+        issues,
+        "bulletins.table.checkBulletinsDialog.ok",
+      ),
     );
+  }
+
+  /**
+   * Checks the bulletins of the active date for the active region, see {@link checkBulletins}.
+   * On failure, opens the error modal and resolves to undefined.
+   */
+  private async checkInternBulletins(): Promise<BulletinCheckIssue[] | undefined> {
+    try {
+      const { subRegions } = this.authenticationService.getActiveRegion();
+      const id = this.authenticationService.getActiveRegionId();
+      const microRegions = await this.regionsService.getActiveServerRegionsAsync();
+      return checkBulletins(
+        this.internBulletinsList,
+        { id, subRegions },
+        microRegions.features.map((f) => f.properties.id),
+      );
+    } catch (error) {
+      console.error("Bulletins could not be checked!", error);
+      this.openCheckBulletinsErrorModal(this.checkBulletinsErrorTemplate());
+    }
+  }
+
+  private bulletinCheckMessage(titleKey: string, issues: BulletinCheckIssue[], emptyKey?: string): string {
+    const body =
+      issues.length || !emptyKey ? this.formatBulletinCheckIssues(issues) : this.translateService.instant(emptyKey);
+    return "<b>" + this.translateService.instant(titleKey) + "</b><br><br>" + body;
+  }
+
+  private formatBulletinCheckIssues(issues: BulletinCheckIssue[]): string {
+    const names = (regions: string[], max = 10) => {
+      const list = regions.slice(0, max).map((r) => this.regionsService.getRegionName(r));
+      if (regions.length > max) list.push(`… (+${regions.length - max})`);
+      return list.join(", ");
+    };
+    const bulletinName = (b: BulletinModel) =>
+      this.regionsService.getRegionName(b.getSavedAndPublishedRegions()[0] ?? b.suggestedRegions[0]);
+    return issues
+      .map((issue) => {
+        const where =
+          issue.type === "missingRegion" || issue.type === "duplicateRegion" || issue.type === "pendingSuggestions"
+            ? names(issue.regions)
+            : issue.bulletins.map(bulletinName).join(", ");
+        return (
+          this.translateService.instant("bulletins.table.bulletinCheck." + issue.type) + (where ? ": " + where : "")
+        );
+      })
+      .join("<br>");
   }
 
   showLoadSuggestionFromDangerSourcesButton() {
@@ -2110,7 +2114,7 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
     );
   }
 
-  submit(event: Event, date: [Date, Date]) {
+  async submit(event: Event, date: [Date, Date]) {
     event.stopPropagation();
 
     this.deselectBulletin();
@@ -2118,63 +2122,14 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
     this.submitting = true;
 
     if (!this.checkAvalancheProblems()) {
-      this.bulletinsService.checkBulletins(date, this.authenticationService.getActiveRegionId()).subscribe(
-        (data) => {
-          let duplicateRegion = false;
-
-          let message =
-            "<b>" + this.translateService.instant("bulletins.table.submitBulletinsDialog.message") + "</b><br><br>";
-
-          for (const entry of data) {
-            if (entry === "duplicateRegion") {
-              duplicateRegion = true;
-            }
-            if (entry === "missingDangerRating") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.missingDangerRating") + "<br>";
-            }
-            if (entry === "missingDangerRatingModificator") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingDangerRatingModificator") + "<br>";
-            }
-            if (entry === "missingRegion") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.missingRegion") + "<br>";
-            }
-            if (entry === "missingAvActivityHighlights") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingAvActivityHighlights") + "<br>";
-            }
-            if (entry === "missingAvActivityComment") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingAvActivityComment") + "<br>";
-            }
-            if (entry === "missingSnowpackStructureHighlights") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingSnowpackStructureHighlights") +
-                "<br>";
-            }
-            if (entry === "missingSnowpackStructureComment") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingSnowpackStructureComment") + "<br>";
-            }
-            if (entry === "pendingSuggestions") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.pendingSuggestions") + "<br>";
-            }
-            if (entry === "incompleteTranslation") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.incompleteTranslation") + "<br>";
-            }
-          }
-
-          if (duplicateRegion) {
-            this.openSubmitBulletinsDuplicateRegionModal(this.submitBulletinsDuplicateRegionTemplate());
-          } else {
-            this.openSubmitBulletinsModal(this.submitBulletinsTemplate(), message, date);
-          }
-        },
-        (error) => {
-          console.error("Bulletins could not be checked!", error);
-          this.openCheckBulletinsErrorModal(this.checkBulletinsErrorTemplate());
-        },
-      );
+      const issues = await this.checkInternBulletins();
+      if (!issues) return;
+      if (issues.some((issue) => issue.type === "duplicateRegion")) {
+        this.openSubmitBulletinsDuplicateRegionModal(this.submitBulletinsDuplicateRegionTemplate());
+        return;
+      }
+      const message = this.bulletinCheckMessage("bulletins.table.submitBulletinsDialog.message", issues);
+      this.openSubmitBulletinsModal(this.submitBulletinsTemplate(), message, date);
     } else {
       this.openAvalancheProblemErrorModal(this.avalancheProblemErrorTemplate());
     }
@@ -2285,62 +2240,15 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
     );
   }
 
-  publish(event: Event, date: [Date, Date], strategy: PublicationStrategy = "publish") {
+  async publish(event: Event, date: [Date, Date], strategy: PublicationStrategy = "publish") {
     event.stopPropagation();
     this.publishing = true;
 
     if (!this.checkAvalancheProblems()) {
-      this.bulletinsService.checkBulletins(date, this.authenticationService.getActiveRegionId()).subscribe(
-        (data) => {
-          let message =
-            "<b>" + this.translateService.instant("bulletins.table.publishBulletinsDialog.message") + "</b><br><br>";
-
-          for (const entry of data) {
-            if (entry === "missingDangerRating") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.missingDangerRating") + "<br>";
-            }
-            if (entry === "missingDangerRatingModificator") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingDangerRatingModificator") + "<br>";
-            }
-            if (entry === "missingRegion") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.missingRegion") + "<br>";
-            }
-            if (entry === "duplicateRegion") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.duplicateRegion") + "<br>";
-            }
-            if (entry === "missingAvActivityHighlights") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingAvActivityHighlights") + "<br>";
-            }
-            if (entry === "missingAvActivityComment") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingAvActivityComment") + "<br>";
-            }
-            if (entry === "missingSnowpackStructureHighlights") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingSnowpackStructureHighlights") +
-                "<br>";
-            }
-            if (entry === "missingSnowpackStructureComment") {
-              message +=
-                this.translateService.instant("bulletins.table.bulletinCheck.missingSnowpackStructureComment") + "<br>";
-            }
-            if (entry === "pendingSuggestions") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.pendingSuggestions") + "<br>";
-            }
-            if (entry === "incompleteTranslation") {
-              message += this.translateService.instant("bulletins.table.bulletinCheck.incompleteTranslation");
-            }
-          }
-
-          this.openPublishBulletinsModal(message, date, strategy);
-        },
-        (error) => {
-          console.error("Bulletins could not be checked!", error);
-          this.openCheckBulletinsErrorModal(this.checkBulletinsErrorTemplate());
-        },
-      );
+      const issues = await this.checkInternBulletins();
+      if (!issues) return;
+      const message = this.bulletinCheckMessage("bulletins.table.publishBulletinsDialog.message", issues);
+      this.openPublishBulletinsModal(message, date, strategy);
     } else {
       this.openAvalancheProblemErrorModal(this.avalancheProblemErrorTemplate());
     }
