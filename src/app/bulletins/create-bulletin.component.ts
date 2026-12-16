@@ -823,32 +823,41 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
 
   async check(event: Event) {
     event.stopPropagation();
+    const issues = await this.checkInternBulletins();
+    if (!issues) return;
+    this.openCheckBulletinsModal(
+      this.bulletinCheckMessage(
+        "bulletins.table.checkBulletinsDialog.message",
+        issues,
+        "bulletins.table.checkBulletinsDialog.ok",
+      ),
+    );
+  }
+
+  /**
+   * Checks the bulletins of the active date for the active region, see {@link checkBulletins}.
+   * On failure, opens the error modal and resolves to undefined.
+   */
+  private async checkInternBulletins(): Promise<BulletinCheckIssue[] | undefined> {
     try {
-      const issues = await this.checkInternBulletins();
-      const message =
-        "<b>" +
-        this.translateService.instant("bulletins.table.checkBulletinsDialog.message") +
-        "</b><br><br>" +
-        (issues.length
-          ? this.formatBulletinCheckIssues(issues)
-          : this.translateService.instant("bulletins.table.checkBulletinsDialog.ok"));
-      this.openCheckBulletinsModal(message);
+      const { subRegions } = this.authenticationService.getActiveRegion();
+      const id = this.authenticationService.getActiveRegionId();
+      const microRegions = await this.regionsService.getActiveServerRegionsAsync();
+      return checkBulletins(
+        this.internBulletinsList,
+        { id, subRegions },
+        microRegions.features.map((f) => f.properties.id),
+      );
     } catch (error) {
       console.error("Bulletins could not be checked!", error);
       this.openCheckBulletinsErrorModal(this.checkBulletinsErrorTemplate());
     }
   }
 
-  /** Checks the bulletins of the active date for the active region, see {@link checkBulletins}. */
-  private async checkInternBulletins(): Promise<BulletinCheckIssue[]> {
-    const { subRegions } = this.authenticationService.getActiveRegion();
-    const id = this.authenticationService.getActiveRegionId();
-    const microRegions = await this.regionsService.getActiveServerRegionsAsync();
-    return checkBulletins(
-      this.internBulletinsList,
-      { id, subRegions },
-      microRegions.features.map((f) => f.properties.id),
-    );
+  private bulletinCheckMessage(titleKey: string, issues: BulletinCheckIssue[], emptyKey?: string): string {
+    const body =
+      issues.length || !emptyKey ? this.formatBulletinCheckIssues(issues) : this.translateService.instant(emptyKey);
+    return "<b>" + this.translateService.instant(titleKey) + "</b><br><br>" + body;
   }
 
   private formatBulletinCheckIssues(issues: BulletinCheckIssue[]): string {
@@ -2105,7 +2114,7 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
     );
   }
 
-  submit(event: Event, date: [Date, Date]) {
+  async submit(event: Event, date: [Date, Date]) {
     event.stopPropagation();
 
     this.deselectBulletin();
@@ -2113,24 +2122,14 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
     this.submitting = true;
 
     if (!this.checkAvalancheProblems()) {
-      this.checkInternBulletins().then(
-        (issues) => {
-          if (issues.some((issue) => issue.type === "duplicateRegion")) {
-            this.openSubmitBulletinsDuplicateRegionModal(this.submitBulletinsDuplicateRegionTemplate());
-            return;
-          }
-          const message =
-            "<b>" +
-            this.translateService.instant("bulletins.table.submitBulletinsDialog.message") +
-            "</b><br><br>" +
-            this.formatBulletinCheckIssues(issues);
-          this.openSubmitBulletinsModal(this.submitBulletinsTemplate(), message, date);
-        },
-        (error) => {
-          console.error("Bulletins could not be checked!", error);
-          this.openCheckBulletinsErrorModal(this.checkBulletinsErrorTemplate());
-        },
-      );
+      const issues = await this.checkInternBulletins();
+      if (!issues) return;
+      if (issues.some((issue) => issue.type === "duplicateRegion")) {
+        this.openSubmitBulletinsDuplicateRegionModal(this.submitBulletinsDuplicateRegionTemplate());
+        return;
+      }
+      const message = this.bulletinCheckMessage("bulletins.table.submitBulletinsDialog.message", issues);
+      this.openSubmitBulletinsModal(this.submitBulletinsTemplate(), message, date);
     } else {
       this.openAvalancheProblemErrorModal(this.avalancheProblemErrorTemplate());
     }
@@ -2241,25 +2240,15 @@ export class CreateBulletinComponent implements OnInit, OnDestroy {
     );
   }
 
-  publish(event: Event, date: [Date, Date], strategy: PublicationStrategy = "publish") {
+  async publish(event: Event, date: [Date, Date], strategy: PublicationStrategy = "publish") {
     event.stopPropagation();
     this.publishing = true;
 
     if (!this.checkAvalancheProblems()) {
-      this.checkInternBulletins().then(
-        (issues) => {
-          const message =
-            "<b>" +
-            this.translateService.instant("bulletins.table.publishBulletinsDialog.message") +
-            "</b><br><br>" +
-            this.formatBulletinCheckIssues(issues);
-          this.openPublishBulletinsModal(message, date, strategy);
-        },
-        (error) => {
-          console.error("Bulletins could not be checked!", error);
-          this.openCheckBulletinsErrorModal(this.checkBulletinsErrorTemplate());
-        },
-      );
+      const issues = await this.checkInternBulletins();
+      if (!issues) return;
+      const message = this.bulletinCheckMessage("bulletins.table.publishBulletinsDialog.message", issues);
+      this.openPublishBulletinsModal(message, date, strategy);
     } else {
       this.openAvalancheProblemErrorModal(this.avalancheProblemErrorTemplate());
     }
