@@ -433,13 +433,21 @@ export class AvalancheBulletinComponent implements OnInit {
     if (!this.canDropPhotos() || !isImageFileDrag(event)) {
       return;
     }
+    if (!event.defaultPrevented) {
+      // not over a drop target: a missed drop would make the browser open the image instead of the editor
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "none";
+    }
     this.imageDragInProgress.set(true);
     clearTimeout(this.imageDragEndTimeout);
     this.imageDragEndTimeout = setTimeout(() => this.imageDragInProgress.set(false), 200);
   }
 
-  @HostListener("document:drop")
-  onDocumentDrop() {
+  @HostListener("document:drop", ["$event"])
+  onDocumentDrop(event: DragEvent) {
+    if (this.canDropPhotos() && isImageFileDrag(event)) {
+      event.preventDefault();
+    }
     clearTimeout(this.imageDragEndTimeout);
     this.imageDragInProgress.set(false);
   }
