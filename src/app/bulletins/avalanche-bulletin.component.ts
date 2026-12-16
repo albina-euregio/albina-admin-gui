@@ -34,8 +34,9 @@ import { ConstantsService } from "../providers/constants-service/constants.servi
 import { CopyService } from "../providers/copy-service/copy.service";
 import { RegionsService } from "../providers/regions-service/regions.service";
 import type { UndoOrRedo } from "../providers/undo-redo-service/undo-redo.service";
+import { filterImageFiles, isImageFileDrag } from "../shared/image-files";
 import { NgxMousetrapDirective } from "../shared/mousetrap-directive";
-import { AvalanchePhotoComponent, getDroppedImageFiles, isImageFileDrag } from "./avalanche-photo.component";
+import { AvalanchePhotoComponent } from "./avalanche-photo.component";
 import { AvalancheProblemComponent } from "./avalanche-problem.component";
 import { BulletinTextComponent } from "./bulletin-text.component";
 
@@ -477,12 +478,12 @@ export class AvalancheBulletinComponent implements OnInit {
       return;
     }
     event.preventDefault();
-    this.addPhotosFromFiles(getDroppedImageFiles(event));
+    this.addPhotosFromFiles(filterImageFiles(event.dataTransfer?.files));
   }
 
   onPhotosDropAreaFilesSelected(event: Event) {
     const input = event.target as HTMLInputElement;
-    const files = Array.from(input.files ?? []).filter((file) => file.type.startsWith("image/"));
+    const files = filterImageFiles(input.files);
     input.value = "";
     if (this.canDropPhotos()) {
       this.addPhotosFromFiles(files);

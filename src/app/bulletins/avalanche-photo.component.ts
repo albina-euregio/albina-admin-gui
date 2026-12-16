@@ -7,22 +7,12 @@ import { from, switchMap } from "rxjs";
 
 import { BulletinPhotoModel } from "../models/bulletin-photo.model";
 import { BulletinModel } from "../models/bulletin.model";
+import { filterImageFiles, isImageFileDrag } from "../shared/image-files";
 import { AvalanchePhotoDetailComponent } from "./avalanche-photo-detail.component";
 import { prefillPhotoFromFile } from "./avalanche-photo-filename";
 import { AvalanchePhotoPreviewComponent } from "./avalanche-photo-preview.component";
 
 type PhotoUploadState = "uploading" | "failed";
-
-/** Whether the drag contains at least one image file (file names are not available before the drop). */
-export function isImageFileDrag(event: DragEvent): boolean {
-  return Array.from(event.dataTransfer?.items ?? []).some(
-    (item) => item.kind === "file" && item.type.startsWith("image/"),
-  );
-}
-
-export function getDroppedImageFiles(event: DragEvent): File[] {
-  return Array.from(event.dataTransfer?.files ?? []).filter((file) => file.type.startsWith("image/"));
-}
 
 @Component({
   selector: "app-avalanche-photo",
@@ -119,7 +109,7 @@ export class AvalanchePhotoComponent {
       return;
     }
     event.preventDefault();
-    const [file] = getDroppedImageFiles(event);
+    const [file] = filterImageFiles(event.dataTransfer?.files);
     if (file) {
       this.uploadPhoto(photo, file);
     }
