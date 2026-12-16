@@ -32,15 +32,18 @@ export class AvalanchePhotoComponent {
 
   /** Photo entry an image is currently dragged over, for highlighting. */
   readonly dragOverPhoto = signal<BulletinPhotoModel | undefined>(undefined);
-  /** Kept per photo so an upload can start before the photo's entry is rendered. */
-  private readonly uploadStates = signal(new Map<BulletinPhotoModel, PhotoUploadState>());
+  /**
+   * Kept per photo so an upload can start before the photo's entry is rendered. Not stored on the photo, which
+   * would be sent to the server and kept in the undo stack.
+   */
+  private readonly uploadStates = new WeakMap<BulletinPhotoModel, PhotoUploadState>();
 
   isUploading(photo: BulletinPhotoModel): boolean {
-    return this.uploadStates().get(photo) === "uploading";
+    return this.uploadStates.get(photo) === "uploading";
   }
 
   hasUploadFailed(photo: BulletinPhotoModel): boolean {
-    return this.uploadStates().get(photo) === "failed";
+    return this.uploadStates.get(photo) === "failed";
   }
 
   /** Used by the file picker, by dropping onto an entry and by dropping onto the photos section. */
@@ -48,7 +51,7 @@ export class AvalanchePhotoComponent {
     if (this.disabled() || this.isUploading(photo)) {
       return;
     }
-    this.setUploadState(photo, "uploading");
+    this.uploadStates.set(photo, "uploading");
     const prefill = prefillPhotoFromFile(photo, file, {
       selectable: this.bulletin().getAllRegions(),
       names: [this.regionsService.getRegionNames("de"), this.regionsService.getRegionNames()],
@@ -58,27 +61,15 @@ export class AvalanchePhotoComponent {
       .pipe(switchMap(() => this.bulletinsService.uploadPhoto(file)))
       .subscribe({
         next: (uploaded) => {
-          this.setUploadState(photo, undefined);
+          this.uploadStates.delete(photo);
           photo.url = uploaded.url;
           this.updateBulletinOnServer.emit();
         },
         error: (error) => {
           console.error("Failed to upload avalanche photo", error);
-          this.setUploadState(photo, "failed");
+          this.uploadStates.set(photo, "failed");
         },
       });
-  }
-
-  private setUploadState(photo: BulletinPhotoModel, state: PhotoUploadState | undefined) {
-    this.uploadStates.update((states) => {
-      const next = new Map(states);
-      if (state) {
-        next.set(photo, state);
-      } else {
-        next.delete(photo);
-      }
-      return next;
-    });
   }
 
   onPhotoDragOver(event: DragEvent, photo: BulletinPhotoModel) {
@@ -119,7 +110,6 @@ export class AvalanchePhotoComponent {
     const photoIndex = this.bulletin().photos.indexOf(photo);
     if (photoIndex !== -1) {
       this.bulletin().photos.splice(photoIndex, 1);
-      this.setUploadState(photo, undefined);
       this.updateBulletinOnServer.emit();
     }
   }
