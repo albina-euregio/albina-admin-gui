@@ -543,8 +543,8 @@
         "microregion": "Micro-regions",
         "copyright": "Copyright",
         "date": "Data",
-        "uploadError": "",
-        "dropHint": ""
+        "uploadError": "No s'ha pogut carregar la imatge. Tornar-ho a provar.",
+        "dropHint": "Arrossegar les imatges aquí o fer clic per afegir-ne."
       },
       "placeholder": {
         "notes": "Escriu aquí..."
@@ -1596,7 +1596,7 @@
     "read": "llegit",
     "Region": "Regió",
     "Reload": "Tornar a carregar",
-    "Save and reload": "Desa i tornar a carregar",
+    "Save and reload": "Desar i tornar a carregar",
     "Saving failed": "No s'ha pogut desar",
     "Select the elevations above {{elevation}} m": "Seleccionar les altituds per sobre de {{elevation}} m",
     "Select the elevations below {{elevation}} m": "Seleccionar les altituds per sota {{elevation}} m",
@@ -1743,41 +1743,41 @@
         "description": ""
       },
       "danger-source-variants-avalanche-size": {
-        "title": "",
+        "title": "Mida de l'allau de les fonts de perill",
         "description": ""
       },
       "danger-rating-micro-regions-bars": {
-        "title": "",
+        "title": "Grau de perill per micro-regions",
         "description": ""
       },
       "danger-rating-micro-regions": {
-        "title": "",
+        "title": "Grau de perill per micro-regions (línies)",
         "description": ""
       },
       "danger-rating-distribution": {
-        "title": "",
-        "description": ""
+        "title": "Distribució del grau de perill",
+        "description": "Distribució del grau de perill màxim de tots els butlletins del període seleccionat, en comparació amb una distribució de referència."
       },
       "danger-pattern-micro-regions": {
-        "title": "",
+        "title": "Patrons de perill per micro-regions",
         "description": ""
       },
       "avalanche-problem-micro-regions": {
-        "title": "",
+        "title": "Problemes d'allaus per micro-regions",
         "description": ""
       },
       "products": {
-        "title": "",
-        "description": ""
+        "title": "Productes",
+        "description": "Butlletins, formacions de camp, formacions virtuals i entrades de blog diàries per a les regions seleccionades."
       },
       "stress-level": {
-        "title": "",
-        "description": ""
+        "title": "Nivell d'estrès de l'equip",
+        "description": "Nivell d'estrès anonimitzat dels predicadors de la vostra regió per dia, juntament amb el grau de perill màxim."
       },
       "incidents-map": {
-        "title": "",
-        "subtitle": "",
-        "description": ""
+        "title": "Allaus registrades",
+        "subtitle": "{{count}} allaus, {{fatal}} amb víctimes mortals · micro-regions: allaus / persones implicades",
+        "description": "Allaus de la base de dades d'incidents durant el període seleccionat. La mida dels punts indica el nombre de persones implicades (d'1 a 5 o més). Els accidents mortals es poden marcar en gris. Les micro-regions s'etiqueten amb el nombre total d'allaus i de persones implicades. Mostra les micro-regions seleccionades al mapa o totes si no se n'ha seleccionat cap."
       }
     },
     "axis": {
